@@ -1,0 +1,14 @@
+# Service KHÔNG nhắc tên pod nào. Nó chỉ khai một nhãn cần tìm.
+#
+# Đó là điểm của cả bài: danh sách IP đích không nằm trong file này, và không
+# do người viết file này duy trì.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

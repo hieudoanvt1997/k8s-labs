@@ -1,0 +1,26 @@
+# Bản v2 của Deployment web: chỉ đổi APP_VERSION trong pod template, nên
+# Deployment controller tạo ReplicaSet mới với revision 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  annotations:
+    kubernetes.io/change-cause: APP_VERSION=v2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          env:
+            - name: APP_VERSION
+              value: v2
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }

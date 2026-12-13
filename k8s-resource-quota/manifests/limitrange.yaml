@@ -1,0 +1,12 @@
+# Nửa còn lại. LimitRange điền giá trị cho container nào không tự khai, nên
+# quota có cái để cộng thay vì từ chối.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: team-defaults
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 64Mi }
+      default:        { cpu: 200m, memory: 128Mi }
+      max:            { cpu: 500m, memory: 256Mi }

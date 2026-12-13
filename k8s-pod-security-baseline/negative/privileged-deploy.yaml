@@ -1,0 +1,26 @@
+# Negative case 'bi-psa-chan' — validation phải trả exit 2.
+# Deployment hợp lệ về cú pháp, nên API server nhận nó. Nhưng ReplicaSet không
+# tạo nổi pod nào vì template vi phạm baseline. Kết quả: Deployment tồn tại,
+# không pod nào chạy. Kiểm rằng validation phân biệt được "cấu hình sai" với
+# "không có gì chạy" — hai lỗi khác nhau, hai exit code khác nhau.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          securityContext:
+            privileged: true

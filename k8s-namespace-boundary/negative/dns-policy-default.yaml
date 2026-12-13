@@ -1,0 +1,18 @@
+# Negative: client dùng dnsPolicy: Default — kubelet chép resolv.conf của node
+# vào pod, không ghi namespace vào dòng `search`. Pod vẫn Ready, vẫn chạy bình
+# thường; chỉ mất đúng cơ chế bài định dạy (tên ngắn gắn với namespace).
+# validation phải trả exit 2.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  labels:
+    app: client
+spec:
+  dnsPolicy: Default
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits:   { cpu: 100m, memory: 64Mi }

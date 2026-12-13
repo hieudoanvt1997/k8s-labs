@@ -1,0 +1,37 @@
+# Negative: pod web không bao giờ được xếp lên node (nodeSelector trỏ vào nhãn
+# không node nào có) — đứng ở Pending, không bao giờ Running.
+# Probe đúng, Service đúng: chỉ thiếu điều kiện đầu tiên. validation phải trả exit 1.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, labels: { app: web } }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      nodeSelector: { lab/khong-co-node-nao: "true" }
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports: [{ containerPort: 80 }]
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            periodSeconds: 2
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 80 }]
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: client, labels: { app: client } }
+spec:
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources: { requests: { cpu: 10m, memory: 16Mi } }

@@ -1,0 +1,12 @@
+# Service trỏ vào một nhãn không pod nào mang. Dùng ở phần bẫy: Service vẫn
+# được tạo, vẫn có ClusterIP, và vẫn không dẫn đi đâu cả.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-go-nham
+spec:
+  selector:
+    app: khong-co-pod-nao-mang-nhan-nay
+  ports:
+    - port: 80
+      targetPort: 80

@@ -1,0 +1,17 @@
+# Một Pod trần, mang đúng nhãn mà cả hai Deployment đang nhắm tới, nhưng
+# không thuộc controller nào.
+#
+# Bài đo xem nó có bị "nhận nuôi" không. Câu trả lời không hiển nhiên như
+# phần lớn tài liệu viết.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: le-loi
+  labels: { app: web }
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits:   { cpu: 100m, memory: 64Mi }

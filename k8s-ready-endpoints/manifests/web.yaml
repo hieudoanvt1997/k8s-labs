@@ -1,0 +1,52 @@
+# Ba pod nginx sau một Service. Readiness probe CỐ Ý trỏ vào `/ready`, một
+# path nginx không có (trả 404) — đây là chỗ hỏng của bài.
+#
+# Container vẫn khởi động bình thường, nên pod lên `Running` và ở yên đó:
+# readiness probe thất bại không làm kubelet restart container (đó là việc
+# của liveness probe), nó chỉ giữ điều kiện `Ready` của pod ở `False`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          # Ghim bằng digest (P4). Phải khớp spec.environment.images.nginx.
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 80
+            # Lần probe đầu chờ 2 giây sau khi container khởi động. Không có
+            # dòng này, lần probe đầu có thể đến trước khi nginx mở cổng 80 và
+            # kubelet ghi thêm một event `connection refused` cho mỗi pod —
+            # số event khi đó tuỳ thời điểm, và bằng chứng không lặp lại được.
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

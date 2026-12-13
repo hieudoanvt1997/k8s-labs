@@ -1,0 +1,25 @@
+# Người dùng dev được tạo pod, đọc pod và đọc log pod. Không có rule nào trên secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tao-pod
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [create, get]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tao-pod
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: tao-pod
+  apiGroup: rbac.authorization.k8s.io

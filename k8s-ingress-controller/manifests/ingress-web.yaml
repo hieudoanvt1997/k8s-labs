@@ -1,0 +1,19 @@
+# Ingress cho web.example. Khai class `traefik` — lúc apply file này, cụm
+# CHƯA có IngressClass nào và chưa có controller nào chạy.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: web.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80

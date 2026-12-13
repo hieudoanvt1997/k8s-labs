@@ -1,0 +1,27 @@
+# Negative: Deployment chạy bản v1, nhưng là lần tạo đầu tiên: ReplicaSet đang
+# chạy chưa từng được dùng lại sau một lần undo, nên không có annotation
+# revision-history. validation phải trả exit 3.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  annotations:
+    kubernetes.io/change-cause: APP_VERSION=v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          env:
+            - name: APP_VERSION
+              value: v1
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }

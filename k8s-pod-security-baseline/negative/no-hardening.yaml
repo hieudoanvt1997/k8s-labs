@@ -1,0 +1,29 @@
+# Negative case 'khong-lam-cung' — validation phải trả exit 3.
+# Deployment này chạy được bình thường và pass baseline. Nó chỉ thiếu đúng thứ
+# bài dạy: drop capabilities, chặn leo thang quyền, rootfs chỉ đọc, bỏ token.
+# Nếu validation vẫn pass ở đây thì nó chỉ đang kiểm "pod có chạy không",
+# không kiểm được điều gì về bảo mật.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }

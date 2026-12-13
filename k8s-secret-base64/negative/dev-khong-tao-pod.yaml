@@ -1,0 +1,33 @@
+# Negative: Role của dev chỉ đọc pod và log, không có create pods.
+# validation phải trả exit 3.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-pass
+stringData:
+  password: s3cr3t-db
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tao-pod
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tao-pod
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: tao-pod
+  apiGroup: rbac.authorization.k8s.io

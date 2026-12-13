@@ -1,0 +1,29 @@
+# Deployment ĐỐI CHỨNG — cố ý không có securityContext nào.
+#
+# Nó tồn tại để bài viết không phải khẳng định "mặc định thì trông thế này".
+# Hai khối output cạnh nhau, cùng một lần chạy, cùng một cluster: người đọc tự
+# thấy khác biệt thay vì phải tin tác giả.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-default
+  labels:
+    app: web-default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-default
+  template:
+    metadata:
+      labels:
+        app: web-default
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }

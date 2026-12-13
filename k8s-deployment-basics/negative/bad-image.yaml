@@ -1,0 +1,28 @@
+# Negative case 'image-khong-ton-tai' — validation phải trả exit 2.
+# Digest bịa ra, registry không thể pull. Pod kẹt ImagePullBackOff, không bao
+# giờ Ready. Kiểm rằng validation phân biệt được "sai số lượng" với "pod không
+# chạy được" — hai lỗi khác nhau, hai exit code khác nhau.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }

@@ -1,0 +1,54 @@
+# "Dịch vụ của đội B": một Deployment và một Service cùng tên `api`.
+#
+# File KHÔNG khai metadata.namespace — namespace do lệnh apply chọn
+# (`kubectl apply -n team-b -f ...`). Cùng một file áp vào hai namespace là ra
+# hai bộ object độc lập.
+#
+# Container trả về chính namespace của nó (lấy qua downward API), để phía gọi
+# đọc được câu trả lời đến từ namespace nào mà không phải đoán.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          # Ghim bằng digest (P4). Phải khớp spec.environment.images.nginx.
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              echo "served-by namespace=$POD_NAMESPACE" > /usr/share/nginx/html/index.html
+              && exec nginx -g 'daemon off;'
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 80
+      targetPort: 80

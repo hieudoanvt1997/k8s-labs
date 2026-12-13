@@ -1,0 +1,25 @@
+# Pod do dev tạo: lấy khoá password của Secret db-pass làm biến môi trường và
+# gắn cả Secret làm volume, rồi in biến đó ra log.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: doc-trom
+spec:
+  containers:
+    - name: app
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      command: ["sh", "-c", "echo DB_PASS=$DB_PASS; exec sleep 3600"]
+      env:
+        - name: DB_PASS
+          valueFrom:
+            secretKeyRef:
+              name: db-pass
+              key: password
+      volumeMounts:
+        - name: db
+          mountPath: /etc/db
+          readOnly: true
+  volumes:
+    - name: db
+      secret:
+        secretName: db-pass

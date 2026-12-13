@@ -1,0 +1,19 @@
+# Ingress "chép từ tài liệu khác": khai class `nginx`, trong khi controller của
+# cụm là Traefik và IngressClass duy nhất tên `traefik`. Backend vẫn đúng.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shop.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80

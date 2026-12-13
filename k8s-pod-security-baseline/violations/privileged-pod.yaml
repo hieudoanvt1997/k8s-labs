@@ -1,0 +1,13 @@
+# Pod này cố tình vi phạm profile baseline. Nó KHÔNG được tạo ra — API server
+# từ chối ngay lúc nhận yêu cầu. Đó là điểm của cả bài: khuyến nghị bảo mật chỉ
+# có giá trị khi có thứ gì đó cưỡng chế, còn không thì nó là một dòng trong wiki.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: danger
+spec:
+  containers:
+    - name: shell
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      securityContext:
+        privileged: true

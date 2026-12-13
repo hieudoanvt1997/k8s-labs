@@ -1,0 +1,23 @@
+# Người dùng qa được get và list, nhưng chỉ với pod tên web.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chi-pod-web
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+    resourceNames: [web]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chi-pod-web
+subjects:
+  - kind: User
+    name: qa
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: chi-pod-web
+  apiGroup: rbac.authorization.k8s.io

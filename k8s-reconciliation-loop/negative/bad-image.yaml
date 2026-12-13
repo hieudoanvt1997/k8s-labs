@@ -1,0 +1,20 @@
+# Negative 'khong-len-noi' — validation phải trả exit 2.
+# Có Deployment, có ReplicaSet, controller vẫn đang cố. Nhưng digest bịa nên
+# không pod nào Ready. Kiểm rằng validation phân biệt "không có controller"
+# với "có controller mà không làm nổi việc".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: { app: web }
+spec:
+  replicas: 5
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000

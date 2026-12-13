@@ -1,0 +1,30 @@
+# Negative 'pod-tran' — validation phải trả exit 1.
+# Ba Pod độc lập, đúng nhãn, chạy được bình thường. Nhưng không có Deployment
+# nào đứng sau. Xoá một cái là mất vĩnh viễn — không ai tạo lại.
+# Đây chính là thứ bài học muốn phân biệt: pod chạy được không có nghĩa là
+# có thứ gì đó đang giữ cho nó chạy.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-1
+  labels: { app: web }
+spec:
+  containers:
+    - name: nginx
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits:   { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-2
+  labels: { app: web }
+spec:
+  containers:
+    - name: nginx
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits:   { cpu: 100m, memory: 64Mi }

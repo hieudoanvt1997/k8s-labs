@@ -1,0 +1,74 @@
+# Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod
+
+Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+
+## Chuẩn bị
+
+- Kubernetes 1.36.4, kind v0.33.0, kubectl cùng phiên bản với cụm.
+- Docker (kind chạy node trong container).
+
+```bash
+git clone https://github.com/hieudoanvt1997/k8s-labs.git
+cd k8s-labs
+kind create cluster --name lab --config kind/1.36.4.yaml
+cd k8s-secret-base64
+kubectl create namespace lab
+kubectl config set-context --current --namespace lab
+```
+
+Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
+
+## Các bước
+
+### 1. Base64 giải ngược không cần khoá
+
+```bash
+kubectl create secret generic db-pass --from-literal=password=s3cr3t-db
+kubectl get secret db-pass -o jsonpath='{.data.password}'; echo
+kubectl get secret db-pass -o jsonpath='{.data.password}' | base64 -d; echo; echo -n s3cr3t-db | base64
+```
+
+### 2. etcd giữ byte gốc khi chưa bật encryption at rest
+
+```bash
+kubectl wait -n kube-system --for=condition=Ready pod/etcd-lab-control-plane --timeout=120s
+kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt --key=/etc/kubernetes/pki/etcd/healthcheck-client.key get /registry/secrets/ --prefix --keys-only | grep db-pass
+kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt --key=/etc/kubernetes/pki/etcd/healthcheck-client.key get /registry/secrets/$(kubectl config view --minify -o jsonpath='{..namespace}')/db-pass --print-value-only | tr -c '[:print:]' '.' | grep -a -o -E -e '^k8s' -e 'password.{1,4}s3cr3t-db'
+```
+
+### 3. kube-apiserver không có cấu hình encryption
+
+```bash
+kubectl get pod -n kube-system kube-apiserver-lab-control-plane -o jsonpath='{.spec.containers[0].command}' | tr ',' '\n' | grep -E 'etcd-|encryption'
+```
+
+### 4. Quyền tạo pod mở đường đọc Secret
+
+```bash
+kubectl apply -f manifests/role-tao-pod.yaml
+timeout 30 sh -c 'until kubectl auth can-i create pods --as=dev >/dev/null; do sleep 1; done'
+kubectl get secret db-pass --as=dev
+kubectl apply -f manifests/doc-trom.yaml --as=dev
+kubectl wait --for=condition=Ready pod/doc-trom --timeout=120s
+kubectl logs doc-trom --as=dev
+```
+
+### 5. Volume Secret nằm trên tmpfs
+
+```bash
+kubectl exec doc-trom -- mount | grep /etc/db | cut -d' ' -f1-5
+```
+
+## Kiểm tra
+
+Script trả 0 khi mọi phép kiểm đạt, mã khác cho biết hỏng ở đâu (xem đầu file).
+
+```bash
+bash validation/secret-base64.sh lab
+```
+
+## Dọn dẹp
+
+```bash
+kind delete cluster --name lab
+```

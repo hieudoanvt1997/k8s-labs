@@ -1,0 +1,35 @@
+# Negative 'thieu-limitrange' — validation phải trả exit 2.
+# Có ResourceQuota, không có LimitRange. Deployment tự khai resources nên pod
+# vẫn chạy được — đó chính là cái bẫy: mọi thứ trông ổn, cho tới khi ai đó
+# deploy một manifest không khai gì và bị từ chối mà không hiểu vì sao.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-quota
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 512Mi
+    limits.cpu: "2"
+    limits.memory: 1Gi
+    pods: "10"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: { app: web }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 200m, memory: 128Mi }

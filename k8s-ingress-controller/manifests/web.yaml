@@ -1,0 +1,60 @@
+# Ứng dụng đứng sau Ingress: một Deployment và một Service cùng tên `web`.
+#
+# Container trả lời bằng tên pod và namespace của chính nó (downward API), để
+# phía gọi đọc được request đã đi tới đâu mà không phải đoán.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          # Ghim bằng digest (P4). Phải khớp spec.environment.images.nginx.
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              echo "web pod=$POD_NAME namespace=$POD_NAMESPACE" > /usr/share/nginx/html/index.html
+              && exec nginx -g 'daemon off;'
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

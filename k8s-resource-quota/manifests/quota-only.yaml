@@ -1,0 +1,14 @@
+# CHỈ ResourceQuota, cố ý chưa có LimitRange. Đây là trạng thái mà rất nhiều
+# cluster đang ở: ai đó đọc được lời khuyên "nhớ đặt quota cho namespace",
+# làm đúng một nửa, rồi cả đội không deploy được nữa.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-quota
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 512Mi
+    limits.cpu: "2"
+    limits.memory: 1Gi
+    pods: "10"

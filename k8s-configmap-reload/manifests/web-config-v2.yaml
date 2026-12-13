@@ -1,0 +1,14 @@
+# Cùng ConfigMap, chỉ đổi chuỗi trả về sang v2. Không đụng tới Deployment.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+data:
+  default.conf: |
+    server {
+        listen 80;
+        location / {
+            default_type text/plain;
+            return 200 "config=v2\n";
+        }
+    }

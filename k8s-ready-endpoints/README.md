@@ -1,0 +1,85 @@
+# Readiness probe, EndpointSlice và kube-proxy: vì sao pod Running vẫn không nhận lưu lượng
+
+Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+
+## Chuẩn bị
+
+- Kubernetes 1.36.4, kind v0.33.0, kubectl cùng phiên bản với cụm.
+- Docker (kind chạy node trong container).
+
+```bash
+git clone https://github.com/hieudoanvt1997/k8s-labs.git
+cd k8s-labs
+kind create cluster --name lab --config kind/1.36.4.yaml
+cd k8s-ready-endpoints
+kubectl create namespace lab
+kubectl config set-context --current --namespace lab
+```
+
+Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
+
+## Các bước
+
+### 1. Running nhưng chưa Ready
+
+```bash
+kubectl apply -f manifests/web.yaml -f manifests/client.yaml
+kubectl wait --for=jsonpath='{.status.phase}'=Running pod -l app=web --timeout=120s
+kubectl wait --for=condition=Ready pod/client --timeout=120s
+kubectl get pods -l app=web -o 'custom-columns=POD:.metadata.name,PHASE:.status.phase,READY:.status.conditions[?(@.type=="Ready")].status,REASON:.status.conditions[?(@.type=="Ready")].reason,RESTARTS:.status.containerStatuses[0].restartCount'
+```
+
+### 2. Service từ chối kết nối
+
+```bash
+kubectl exec client -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://web
+```
+
+### 3. Pod chưa Ready vẫn nằm trong EndpointSlice
+
+```bash
+kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{"\t"}{.addresses[0]}{"\tready="}{.conditions.ready}{"\tserving="}{.conditions.serving}{"\tterminating="}{.conditions.terminating}{"\n"}{end}'
+```
+
+### 4. Kubelet ghi lý do probe thất bại
+
+```bash
+for i in $(seq 30); do [ "$(kubectl get events --field-selector reason=Unhealthy -o name | wc -l)" -ge 3 ] && exit 0; sleep 1; done; exit 1
+kubectl get events --field-selector reason=Unhealthy -o custom-columns=COMPONENT:.source.component,POD:.involvedObject.name,MESSAGE:.message
+```
+
+### 5. Luật REJECT của kube-proxy
+
+```bash
+kubectl rollout status -n kube-system ds/kube-proxy --timeout=120s
+kubectl exec -n kube-system ds/kube-proxy -- iptables-save | grep -E -- '-A KUBE-(SERVICES|SVC-[A-Z0-9]+) .*/web'
+```
+
+### 6. Sửa probe, luật DNAT xuất hiện
+
+```bash
+kubectl patch deployment web --type=json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/readinessProbe/httpGet/path","value":"/"}]'
+kubectl rollout status deployment/web --timeout=180s
+for i in $(seq 30); do n=$(kubectl exec -n kube-system ds/kube-proxy -- iptables-save | grep -cE -- '-A KUBE-SVC-.*/web.* -j KUBE-SEP-'); [ "$n" -ge 3 ] && exit 0; sleep 1; done; exit 1
+kubectl exec -n kube-system ds/kube-proxy -- iptables-save | grep -E -- '-A KUBE-(SERVICES|SVC-[A-Z0-9]+) .*/web'
+```
+
+### 7. Lời gọi đi qua
+
+```bash
+kubectl exec client -- curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://web
+```
+
+## Kiểm tra
+
+Script trả 0 khi mọi phép kiểm đạt, mã khác cho biết hỏng ở đâu (xem đầu file).
+
+```bash
+bash validation/ready-endpoints.sh lab
+```
+
+## Dọn dẹp
+
+```bash
+kind delete cluster --name lab
+```

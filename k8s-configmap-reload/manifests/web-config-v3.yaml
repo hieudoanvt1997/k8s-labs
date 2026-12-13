@@ -1,0 +1,15 @@
+# Bản thứ ba, apply ngay trước `kubectl rollout restart`, không chờ kubelet
+# đồng bộ volume.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+data:
+  default.conf: |
+    server {
+        listen 80;
+        location / {
+            default_type text/plain;
+            return 200 "config=v3\n";
+        }
+    }

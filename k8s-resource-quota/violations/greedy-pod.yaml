@@ -1,0 +1,26 @@
+# Pod này phải bị TỪ CHỐI BỞI QUOTA, không phải bởi LimitRange.
+#
+# Thứ tự admission quan trọng: LimitRanger chạy TRƯỚC ResourceQuota. Nếu một
+# container xin 2 CPU thì nó vi phạm 'max: 500m' của LimitRange và bị chặn ở
+# đó, với thông báo nói về giới hạn mỗi container — không phải về trần của
+# namespace. Bài sẽ dạy sai cơ chế.
+#
+# Nên: hai container, mỗi cái 500m — vừa đúng 'max', không vi phạm LimitRange.
+# Tổng 1000m, trong khi quota còn lại 900m (trần 1 CPU trừ 100m web đang dùng).
+# Lúc này ResourceQuota mới là thứ từ chối, và thông báo nói đúng ba con số.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: greedy
+spec:
+  containers:
+    - name: hog-a
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 500m, memory: 64Mi }
+        limits:   { cpu: 500m, memory: 128Mi }
+    - name: hog-b
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 500m, memory: 64Mi }
+        limits:   { cpu: 500m, memory: 128Mi }

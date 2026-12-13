@@ -1,0 +1,31 @@
+# Negative: Job never đúng, nhưng Job onfailure lại dùng Never, nên Job controller
+# tạo pod mới cho mỗi lần chạy lại. validation phải trả exit 3.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: never
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: job
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command: ["sh", "-c", "echo 'doc /data/input.csv: khong tim thay file'; exit 1"]
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: onfailure
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: job
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command: ["sh", "-c", "echo 'doc /data/input.csv: khong tim thay file'; exit 1"]
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

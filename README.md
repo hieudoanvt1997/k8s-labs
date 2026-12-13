@@ -1,0 +1,26 @@
+# k8s-labs
+
+Lab chạy được của các bài Kubernetes trên blog: https://heyhieudvt.com/blog/category/kubernetes
+
+Mỗi thư mục là một bài: manifest, script kiểm tra và README đi từ chuẩn bị cụm kind tới dọn dẹp.
+Output trong bài viết lấy từ một lần chạy thật của đúng các file này.
+
+| Thư mục | Bài | Kubernetes |
+|---|---|---|
+| [k8s-actor-chain](k8s-actor-chain/) | Thành phần nào làm việc gì: khi hỏng thì đọc log ở đâu | 1.29.15 |
+| [k8s-configmap-reload](k8s-configmap-reload/) | Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file | 1.36.4 |
+| [k8s-deployment-basics](k8s-deployment-basics/) | kubectl apply trả về rồi, nhưng chưa có gì chạy | 1.29.15 |
+| [k8s-ingress-controller](k8s-ingress-controller/) | Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến | 1.36.4 |
+| [k8s-job-backofflimit](k8s-job-backofflimit/) | Vì sao Job OnFailure chạm backoffLimit lại không còn pod? | 1.36.4 |
+| [k8s-labels-selectors](k8s-labels-selectors/) | Đổi một nhãn và pod rời khỏi controller đang quản nó | 1.29.15 |
+| [k8s-namespace-boundary](k8s-namespace-boundary/) | Namespace là phạm vi tên, không phải ranh giới mạng | 1.36.4 |
+| [k8s-pod-security-baseline](k8s-pod-security-baseline/) | Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server | 1.29.15 |
+| [k8s-rbac-get-list](k8s-rbac-get-list/) | Vì sao RBAC chặn kubectl get pods khi Role đã có verb get? | 1.36.4 |
+| [k8s-ready-endpoints](k8s-ready-endpoints/) | Readiness probe, EndpointSlice và kube-proxy: vì sao pod Running vẫn không nhận lưu lượng | 1.36.4 |
+| [k8s-reconciliation-loop](k8s-reconciliation-loop/) | Reconciliation loop: vì sao pod bị xoá vẫn tự động khôi phục | 1.29.15 |
+| [k8s-resource-quota](k8s-resource-quota/) | ResourceQuota và LimitRange: vì sao có ResourceQuota mà thiếu LimitRange thì pod mới bị từ chối | 1.29.15 |
+| [k8s-rollout-undo](k8s-rollout-undo/) | Vì sao kubectl rollout undo cấp revision mới thay vì về số cũ? | 1.36.4 |
+| [k8s-secret-base64](k8s-secret-base64/) | Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod | 1.36.4 |
+| [k8s-service-endpoints](k8s-service-endpoints/) | Pod đổi IP liên tục: vì sao Service vẫn trỏ đúng | 1.29.15 |
+
+Repo được sinh tự động từ nguồn bài; sửa ở đây sẽ bị ghi đè.

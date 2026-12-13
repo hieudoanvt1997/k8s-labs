@@ -1,0 +1,45 @@
+# Negative: dev đủ get và list; Role của qa quên resourceNames nên qa liệt kê được mọi pod.
+# validation phải trả exit 3.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: doc-pod
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: doc-pod
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: doc-pod
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chi-pod-web
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chi-pod-web
+subjects:
+  - kind: User
+    name: qa
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: chi-pod-web
+  apiGroup: rbac.authorization.k8s.io

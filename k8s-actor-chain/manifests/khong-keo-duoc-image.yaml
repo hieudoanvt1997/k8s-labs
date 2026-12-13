@@ -1,0 +1,26 @@
+# Hỏng ở tầng kubelet: pod ĐƯỢC gán node, nhưng node kéo image không về.
+#
+# Cố ý KHÔNG ghim digest ở đây. Đây là tình huống hỏng chứ không phải bằng
+# chứng, và một digest bịa trông như lỗi gõ nhầm; một tag không tồn tại thì
+# đọc ra ngay là image sai.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keo-hong
+  labels:
+    app: keo-hong
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keo-hong
+  template:
+    metadata:
+      labels:
+        app: keo-hong
+    spec:
+      containers:
+        - name: web
+          image: nginx:khong-co-tag-nay
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }

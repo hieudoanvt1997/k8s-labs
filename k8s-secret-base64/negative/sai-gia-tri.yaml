@@ -1,0 +1,33 @@
+# Negative: Secret db-pass mang giá trị khác; Role của dev đúng như bài.
+# validation phải trả exit 1.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-pass
+stringData:
+  password: gia-tri-khac
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tao-pod
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [create, get]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tao-pod
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: tao-pod
+  apiGroup: rbac.authorization.k8s.io

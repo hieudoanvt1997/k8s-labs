@@ -1,0 +1,21 @@
+# Cố tình KHÔNG khai resources. Đây là thứ 90% manifest ngoài đời trông như
+# vậy — và trong namespace không có LimitRange, những pod này là lý do cluster
+# hết chỗ mà không ai biết đã tiêu vào đâu.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels: { app: web }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
