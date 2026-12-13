@@ -1,0 +1,11 @@
+# Pod client gọi Service web bằng curl; image nginx có sẵn curl. Mỗi lần curl
+# mở một kết nối TCP mới, nên mỗi lần gọi là một lần kube-proxy chọn pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources: { requests: { cpu: 10m, memory: 16Mi } }

@@ -1,0 +1,82 @@
+# Canary theo cách tài liệu Kubernetes mô tả: hai Deployment cùng nhãn app=web,
+# khác nhau ở nhãn track (stable / canary), một Service chọn theo app=web.
+# web-stable chạy 9 pod bản đang phục vụ, web-canary chạy 1 pod bản mới.
+# Không trường nào trong file này ghi "10%": con số đó chỉ là 1 trên 9 + 1.
+#
+# nginx trả lời mọi path bằng một dòng "track=<bản> pod=<tên pod>", nên nhìn
+# câu trả lời là biết kết nối tới bản nào. Entrypoint của image nginx chạy
+# envsubst trên /etc/nginx/templates/*.template: ${TRACK} lấy từ env của
+# container, còn $hostname là biến của nginx nên giữ nguyên.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-conf
+data:
+  default.conf.template: |
+    server {
+      listen 80;
+      location / {
+        default_type text/plain;
+        return 200 "track=${TRACK} pod=$hostname\n";
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-stable
+  labels: { app: web, track: stable }
+spec:
+  replicas: 9
+  selector:
+    matchLabels: { app: web, track: stable }
+  template:
+    metadata:
+      labels: { app: web, track: stable }
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          env:
+            - { name: TRACK, value: stable }
+          ports: [{ containerPort: 80 }]
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - { name: conf, mountPath: /etc/nginx/templates }
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+      volumes:
+        - name: conf
+          configMap: { name: web-conf }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-canary
+  labels: { app: web, track: canary }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: web, track: canary }
+  template:
+    metadata:
+      labels: { app: web, track: canary }
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          env:
+            - { name: TRACK, value: canary }
+          ports: [{ containerPort: 80 }]
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - { name: conf, mountPath: /etc/nginx/templates }
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+      volumes:
+        - name: conf
+          configMap: { name: web-conf }

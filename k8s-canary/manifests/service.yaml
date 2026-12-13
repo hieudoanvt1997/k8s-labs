@@ -1,0 +1,9 @@
+# Service web chọn theo nhãn chung app=web, KHÔNG có khoá track: pod của cả
+# web-stable lẫn web-canary đều khớp. Thêm track vào đây là chỉ chọn một bản.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 80 }]
