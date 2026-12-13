@@ -13,6 +13,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-ingress-controller](k8s-ingress-controller/) | Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến | 1.36.4 |
 | [k8s-job-backofflimit](k8s-job-backofflimit/) | Vì sao Job OnFailure chạm backoffLimit lại không còn pod? | 1.36.4 |
 | [k8s-labels-selectors](k8s-labels-selectors/) | Đổi một nhãn và pod rời khỏi controller đang quản nó | 1.29.15 |
+| [k8s-logs-previous](k8s-logs-previous/) | kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ | 1.36.4 |
 | [k8s-namespace-boundary](k8s-namespace-boundary/) | Namespace là phạm vi tên, không phải ranh giới mạng | 1.36.4 |
 | [k8s-pod-security-baseline](k8s-pod-security-baseline/) | Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server | 1.29.15 |
 | [k8s-rbac-get-list](k8s-rbac-get-list/) | Vì sao RBAC chặn kubectl get pods khi Role đã có verb get? | 1.36.4 |

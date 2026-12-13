@@ -1,0 +1,37 @@
+# Negative: app ghi log vào file /data/app.log thay vì stdout. Container vẫn
+# chạy lại đúng ba lần rồi Ready, nhưng container runtime chỉ ghi stdout/stderr
+# vào file log trên node, nên `kubectl logs` không in gì. validation phải trả exit 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: app
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          env:
+            - { name: MAX_FAIL, value: "3" }
+          command:
+            - sh
+            - -c
+            - |
+              n=$(( $(cat /data/n 2>/dev/null || echo 0) + 1 )); echo "$n" > /data/n
+              exec >>/data/app.log 2>&1
+              if [ "$n" -gt "$MAX_FAIL" ]; then echo "lan chay $n: san sang nhan request"; exec sleep 3600; fi
+              if [ "$n" -eq 1 ]; then echo "lan chay 1: loi goc: het thoi gian cho db:5432"
+              else echo "lan chay $n: migration 0042 dang bi khoa"; fi
+              exit 1
+          volumeMounts:
+            - { name: data, mountPath: /data }
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
+      volumes:
+        - name: data
+          emptyDir: {}
