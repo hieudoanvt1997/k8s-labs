@@ -1,0 +1,9 @@
+# Service web chọn bản blue. Chuyển sang green là đổi một giá trị trong
+# selector: version: blue -> version: green.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: { app: web, version: blue }
+  ports: [{ port: 80, targetPort: 80 }]

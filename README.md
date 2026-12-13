@@ -8,6 +8,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | Thư mục | Bài | Kubernetes |
 |---|---|---|
 | [k8s-actor-chain](k8s-actor-chain/) | Thành phần nào làm việc gì: khi hỏng thì đọc log ở đâu | 1.29.15 |
+| [k8s-blue-green](k8s-blue-green/) | Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue? | 1.36.4 |
 | [k8s-configmap-reload](k8s-configmap-reload/) | Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | kubectl apply trả về rồi, nhưng chưa có gì chạy | 1.29.15 |
 | [k8s-ingress-controller](k8s-ingress-controller/) | Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến | 1.36.4 |

@@ -1,0 +1,67 @@
+# Pod client gọi Service web theo hai cách:
+#   - curl: mỗi lần gọi mở một kết nối TCP mới;
+#   - giu-ket-noi.sh: mở MỘT kết nối TCP tới web:80 và giữ nó, như connection
+#     pool của một HTTP client. Lần gửi thứ nhất chạy ngay; lần thứ n (n = 2, 3)
+#     chỉ chạy khi file /tmp/gui-<n> xuất hiện. Mỗi câu trả lời ghi một dòng
+#     "lan <n>, ket noi <k>: ..." ra stdout, k là số thứ tự kết nối TCP. Nếu
+#     kết nối cũ không trả lời được, script ghi lý do, mở kết nối mới (k+1) và
+#     gửi lại trên kết nối mới. Xong lần thứ n thì tạo /tmp/xong-<n>.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: giu-ket-noi
+data:
+  giu-ket-noi.sh: |
+    #!/bin/bash
+    trap '' PIPE
+    # Gửi một request HTTP/1.1 trên fd 3 và in body của câu trả lời.
+    # Mã trả về: 0 có câu trả lời, 3 hết 5 giây không có trả lời,
+    # 2 (đọc gặp EOF) hoặc 4 (ghi lỗi): kết nối đã bị đóng.
+    gui() {
+      printf 'GET / HTTP/1.1\r\nHost: web\r\n\r\n' >&3 2>/dev/null || return 4
+      local len=0 line rc body
+      while :; do
+        IFS= read -r -t 5 line <&3; rc=$?
+        if [ "$rc" -ne 0 ]; then [ "$rc" -gt 128 ] && return 3; return 2; fi
+        line=${line%$'\r'}
+        [ -z "$line" ] && break
+        case "$line" in [Cc]ontent-[Ll]ength:*) len=${line#*: } ;; esac
+      done
+      IFS= read -r -t 5 -N "$len" body <&3 || return 3
+      printf '%s' "${body%$'\n'}"
+    }
+    exec 3<>/dev/tcp/web/80 || exit 1
+    k=1
+    for n in 1 2 3; do
+      if [ "$n" -gt 1 ]; then
+        until [ -e "/tmp/gui-$n" ]; do sleep 0.2; done
+      fi
+      tra=$(gui); rc=$?
+      case $rc in
+        0) echo "lan $n, ket noi $k: $tra" ;;
+        3) echo "lan $n, ket noi $k: het 5 giay khong co tra loi" ;;
+        *) echo "lan $n, ket noi $k: ket noi da bi dong" ;;
+      esac
+      if [ "$rc" -ne 0 ]; then
+        exec 3>&-
+        exec 3<>/dev/tcp/web/80 || exit 1
+        k=$((k + 1))
+        echo "lan $n, ket noi $k: $(gui)"
+      fi
+      touch "/tmp/xong-$n"
+    done
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      volumeMounts:
+        - { name: script, mountPath: /opt/giu-ket-noi }
+      resources: { requests: { cpu: 10m, memory: 16Mi } }
+  volumes:
+    - name: script
+      configMap: { name: giu-ket-noi }
