@@ -4,15 +4,13 @@ Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
 
 ## Chuẩn bị
 
-- Kubernetes 1.29.15, kind v0.33.0, kubectl cùng phiên bản với cụm.
+- Kubernetes 1.36.4, kind v0.33.0, kubectl cùng phiên bản với cụm.
 - Docker (kind chạy node trong container).
-
-> Bài này chạy lần đầu trên Kubernetes 1.29.15; kind không có node image cho bản đó. Dùng cấu hình mặc định bên dưới, output có thể khác ở chi tiết nhỏ.
 
 ```bash
 git clone https://github.com/hieudoanvt1997/k8s-labs.git
 cd k8s-labs
-kind create cluster --name lab --config kind/default.yaml
+kind create cluster --name lab --config kind/1.36.4.yaml
 cd k8s-reconciliation-loop
 kubectl create namespace lab
 kubectl config set-context --current --namespace lab

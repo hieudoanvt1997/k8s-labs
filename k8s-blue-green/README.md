@@ -35,8 +35,8 @@ kubectl get service web -o jsonpath='selector: {.spec.selector}{"\n"}'; kubectl 
 ### 2. Đổi selector, cùng EndpointSlice, endpoint mới
 
 ```bash
-kubectl exec client -- bash -c 'setsid bash /opt/giu-ket-noi/giu-ket-noi.sh > /tmp/ket-noi.log 2>&1 < /dev/null &'
-kubectl exec client -- sh -c 'for i in $(seq 20); do [ -e /tmp/xong-1 ] && exit 0; sleep 0.5; done; exit 1'
+kubectl exec client -- bash -c 'setsid bash /opt/keepalive-client/keepalive-client.sh > /tmp/conn.log 2>&1 < /dev/null &'
+kubectl exec client -- sh -c 'for i in $(seq 20); do [ -e /tmp/done-1 ] && exit 0; sleep 0.5; done; exit 1'
 kubectl patch service web -p '{"spec":{"selector":{"version":"green"}}}'
 for i in $(seq 30); do s=$(kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{" "}{.conditions.ready}{"\n"}{end}'); [ "$(echo "$s" | grep -c .)" = 2 ] && [ "$(echo "$s" | grep -c '^web-green-.* true$')" = 2 ] && exit 0; sleep 1; done; exit 1
 kubectl get service web -o jsonpath='selector: {.spec.selector}{"\n"}'; kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*]}{.metadata.name}{"  generation="}{.metadata.generation}{"\n"}{range .endpoints[*]}{"  "}{.targetRef.name}{"  ready="}{.conditions.ready}{"\n"}{end}{end}'
@@ -52,9 +52,9 @@ kubectl exec client -- sh -c 'for i in 1 2 3 4 5 6; do curl -s http://web; done'
 ### 4. Kết nối mở từ trước vẫn tới blue
 
 ```bash
-kubectl exec client -- touch /tmp/gui-2
-kubectl exec client -- sh -c 'for i in $(seq 20); do [ -e /tmp/xong-2 ] && exit 0; sleep 0.5; done; exit 1'
-kubectl exec client -- cat /tmp/ket-noi.log
+kubectl exec client -- touch /tmp/send-2
+kubectl exec client -- sh -c 'for i in $(seq 20); do [ -e /tmp/done-2 ] && exit 0; sleep 0.5; done; exit 1'
+kubectl exec client -- cat /tmp/conn.log
 ```
 
 ### 5. Luật trên node chỉ còn green
@@ -69,9 +69,9 @@ kubectl get pods -l app=web -o custom-columns=POD:.metadata.name,VERSION:.metada
 ```bash
 kubectl delete deployment web-blue
 for i in $(seq 90); do [ -z "$(kubectl get pods -l version=blue -o name)" ] && exit 0; sleep 1; done; exit 1
-kubectl exec client -- touch /tmp/gui-3
-kubectl exec client -- sh -c 'for i in $(seq 40); do [ -e /tmp/xong-3 ] && exit 0; sleep 0.5; done; exit 1'
-kubectl exec client -- cat /tmp/ket-noi.log
+kubectl exec client -- touch /tmp/send-3
+kubectl exec client -- sh -c 'for i in $(seq 40); do [ -e /tmp/done-3 ] && exit 0; sleep 0.5; done; exit 1'
+kubectl exec client -- cat /tmp/conn.log
 ```
 
 ## Kiểm tra

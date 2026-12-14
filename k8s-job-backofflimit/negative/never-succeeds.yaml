@@ -12,5 +12,5 @@ spec:
       containers:
         - name: job
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'doc /data/input.csv: xong'; exit 0"]
+          command: ["sh", "-c", "echo 'read /data/input.csv: done'; exit 0"]
           resources: { requests: { cpu: 10m, memory: 16Mi } }

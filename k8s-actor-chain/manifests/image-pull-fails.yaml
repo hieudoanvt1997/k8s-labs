@@ -6,21 +6,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: keo-hong
+  name: pull-fail
   labels:
-    app: keo-hong
+    app: pull-fail
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: keo-hong
+      app: pull-fail
   template:
     metadata:
       labels:
-        app: keo-hong
+        app: pull-fail
     spec:
       containers:
         - name: web
-          image: nginx:khong-co-tag-nay
+          image: nginx:no-such-tag
           resources:
             requests: { cpu: 10m, memory: 16Mi }

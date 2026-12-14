@@ -18,6 +18,12 @@ spec:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           command: ["sh", "-c", "exit 1"]
+          # Không có probe thì ngay sau mỗi lần khởi động lại kubelet có thể báo
+          # Ready trong chốc lát; hai pod cùng lúc như vậy làm phép kiểm tưởng
+          # rollout đã xong. Probe luôn hỏng giữ pod ở trạng thái chưa Ready.
+          readinessProbe:
+            exec: { command: ["false"] }
+            periodSeconds: 2
           env:
             - name: APP_VERSION
               value: v1

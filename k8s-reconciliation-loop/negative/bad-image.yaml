@@ -1,4 +1,4 @@
-# Negative 'khong-len-noi' — validation phải trả exit 2.
+# Negative 'never-ready' — validation phải trả exit 2.
 # Có Deployment, có ReplicaSet, controller vẫn đang cố. Nhưng digest bịa nên
 # không pod nào Ready. Kiểm rằng validation phân biệt "không có controller"
 # với "có controller mà không làm nổi việc".

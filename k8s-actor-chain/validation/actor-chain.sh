@@ -48,21 +48,21 @@ ok "status.readyReplicas = 3"
 # (Pending -> ErrImagePull -> ImagePullBackOff) còn nodeName thì dứt khoát.
 deadline=$((SECONDS + WAIT)); node=""
 while (( SECONDS < deadline )); do
-    node=$(kubectl -n "$NS" get pod -l app=keo-hong \
+    node=$(kubectl -n "$NS" get pod -l app=pull-fail \
              -o jsonpath='{.items[0].spec.nodeName}' 2>/dev/null)
     [[ -n "$node" ]] && break
     sleep 2
 done
-[[ -n "$node" ]] || bad "pod keo-hong chưa được gán node — không dựng được kiểu hỏng ở kubelet" 2
-ok "pod keo-hong đã được gán node ($node), hỏng ở tầng kubelet"
+[[ -n "$node" ]] || bad "pod pull-fail chưa được gán node — không dựng được kiểu hỏng ở kubelet" 2
+ok "pod pull-fail đã được gán node ($node), hỏng ở tầng kubelet"
 
 # 4 — pod hỏng-xếp-node phải KHÔNG BAO GIỜ được gán node.
 sleep 5
-node2=$(kubectl -n "$NS" get pod -l app=xep-hong \
+node2=$(kubectl -n "$NS" get pod -l app=sched-fail \
           -o jsonpath='{.items[0].spec.nodeName}' 2>/dev/null)
 [[ -z "$node2" ]] \
-  || bad "pod xep-hong lại được gán node ($node2) — cụm quá to, tăng CPU request" 2
-ok "pod xep-hong không được gán node, hỏng ở tầng scheduler"
+  || bad "pod sched-fail lại được gán node ($node2) — cụm quá to, tăng CPU request" 2
+ok "pod sched-fail không được gán node, hỏng ở tầng scheduler"
 
 printf 'checks=%d\n' "$checks"
 exit 0

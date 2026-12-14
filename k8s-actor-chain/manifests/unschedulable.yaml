@@ -6,18 +6,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: xep-hong
+  name: sched-fail
   labels:
-    app: xep-hong
+    app: sched-fail
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: xep-hong
+      app: sched-fail
   template:
     metadata:
       labels:
-        app: xep-hong
+        app: sched-fail
     spec:
       containers:
         - name: web

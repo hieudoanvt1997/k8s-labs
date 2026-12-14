@@ -26,9 +26,9 @@ spec:
             - -c
             - |
               n=$(( $(cat /data/n 2>/dev/null || echo 0) + 1 )); echo "$n" > /data/n
-              if [ "$n" -gt "$MAX_FAIL" ]; then echo "lan chay $n: san sang nhan request"; exec sleep 3600; fi
-              if [ "$n" -eq 1 ]; then echo "lan chay 1: loi goc: het thoi gian cho db:5432"
-              else echo "lan chay $n: migration 0042 dang bi khoa"; fi
+              if [ "$n" -gt "$MAX_FAIL" ]; then echo "run $n: ready to serve requests"; exec sleep 3600; fi
+              if [ "$n" -eq 1 ]; then echo "run 1: root cause: timed out waiting for db:5432"
+              else echo "run $n: migration 0042 is locked"; fi
               exit 1
           volumeMounts:
             - { name: data, mountPath: /data }

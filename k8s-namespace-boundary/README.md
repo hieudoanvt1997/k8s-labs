@@ -54,7 +54,7 @@ kubectl exec client -- curl -sS http://api.team-b
 ### 5. Thứ thật sự chặn mạng là NetworkPolicy
 
 ```bash
-kubectl apply -n team-b -f manifests/chi-trong-team-b.yaml
+kubectl apply -n team-b -f manifests/team-b-only.yaml
 kubectl exec client -- sh -c 'for i in $(seq 30); do curl -s -m 2 -o /dev/null http://api.team-b || exit 0; sleep 1; done; exit 1'
 kubectl exec client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://api.team-b
 ```

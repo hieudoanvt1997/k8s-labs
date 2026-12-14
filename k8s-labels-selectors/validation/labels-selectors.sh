@@ -48,16 +48,16 @@ esac
 # Mấu chốt 2: pod lẻ loi phải TỒN TẠI và KHÔNG có chủ.
 deadline=$((SECONDS + WAIT)); owner="chưa-đọc"
 while (( SECONDS < deadline )); do
-    kubectl -n "$NS" get pod le-loi >/dev/null 2>&1 || { sleep 2; continue; }
-    owner=$(kubectl -n "$NS" get pod le-loi \
+    kubectl -n "$NS" get pod stray >/dev/null 2>&1 || { sleep 2; continue; }
+    owner=$(kubectl -n "$NS" get pod stray \
               -o jsonpath='{.metadata.ownerReferences[0].name}' 2>/dev/null)
     break
 done
-kubectl -n "$NS" get pod le-loi >/dev/null 2>&1 \
-  || bad "không có pod le-loi — không dựng được tình huống pod mồ côi" 2
+kubectl -n "$NS" get pod stray >/dev/null 2>&1 \
+  || bad "không có pod stray — không dựng được tình huống pod mồ côi" 2
 [[ -z "$owner" ]] \
-  || bad "pod le-loi lại có chủ ($owner) — hành vi nhận nuôi khác giả định của bài" 2
-ok "pod le-loi tồn tại và không thuộc controller nào"
+  || bad "pod stray lại có chủ ($owner) — hành vi nhận nuôi khác giả định của bài" 2
+ok "pod stray tồn tại và không thuộc controller nào"
 
 printf 'checks=%d\n' "$checks"
 exit 0

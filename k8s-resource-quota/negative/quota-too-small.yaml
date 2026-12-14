@@ -1,4 +1,4 @@
-# Negative 'quota-qua-chat' — validation phải trả exit 3.
+# Negative 'quota-too-tight' — validation phải trả exit 3.
 # Đủ cả ResourceQuota lẫn LimitRange, nhưng trần chỉ 60m CPU trong khi hai
 # replica cần 100m. ReplicaSet không tạo nổi pod nào. Kiểm rằng validation
 # phân biệt "thiếu cấu hình" với "cấu hình có nhưng không pod nào chạy".

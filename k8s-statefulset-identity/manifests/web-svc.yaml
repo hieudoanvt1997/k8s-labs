@@ -1,0 +1,14 @@
+# Headless Service: `clusterIP: None`, không có địa chỉ ảo nào. DNS của cụm
+# trả về thẳng IP của pod, và với pod có `subdomain: web` thì có thêm tên riêng
+# `<hostname>.web`. Tên Service phải trùng `serviceName` của StatefulSet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  clusterIP: None
+  selector: { app: web }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

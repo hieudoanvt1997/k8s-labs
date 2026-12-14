@@ -45,18 +45,18 @@ kubectl get pod -n kube-system kube-apiserver-lab-control-plane -o jsonpath='{.s
 ### 4. Quyền tạo pod mở đường đọc Secret
 
 ```bash
-kubectl apply -f manifests/role-tao-pod.yaml
+kubectl apply -f manifests/role-pod-creator.yaml
 timeout 30 sh -c 'until kubectl auth can-i create pods --as=dev >/dev/null; do sleep 1; done'
 kubectl get secret db-pass --as=dev
-kubectl apply -f manifests/doc-trom.yaml --as=dev
-kubectl wait --for=condition=Ready pod/doc-trom --timeout=120s
-kubectl logs doc-trom --as=dev
+kubectl apply -f manifests/secret-reader.yaml --as=dev
+kubectl wait --for=condition=Ready pod/secret-reader --timeout=120s
+kubectl logs secret-reader --as=dev
 ```
 
 ### 5. Volume Secret nằm trên tmpfs
 
 ```bash
-kubectl exec doc-trom -- mount | grep /etc/db | cut -d' ' -f1-5
+kubectl exec secret-reader -- mount | grep /etc/db | cut -d' ' -f1-5
 ```
 
 ## Kiểm tra

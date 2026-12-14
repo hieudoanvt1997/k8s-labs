@@ -1,5 +1,6 @@
-# Negative: Ingress và class đều đúng, nhưng pod web không bao giờ Ready
-# (readiness luôn hỏng). Không có đích để dẫn tới ⇒ validation dừng ở exit 1.
+# Negative: class đúng nên Traefik nhận Ingress và ghi status, nhưng backend
+# trỏ cổng 8080 trong khi Service web chỉ có cổng 80. Traefik bỏ path đó
+# ("Cannot create service") ⇒ không có luật cho host ⇒ 404. validation: exit 3.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,10 +16,6 @@ spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          readinessProbe:
-            exec:
-              command: ["false"]
-            periodSeconds: 2
           resources:
             requests: { cpu: 10m, memory: 16Mi }
             limits:   { cpu: 100m, memory: 64Mi }
@@ -40,10 +37,10 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: web-khong-ready.example
+    - host: wrong-port.example
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
-              service: { name: web, port: { number: 80 } }
+              service: { name: web, port: { number: 8080 } }

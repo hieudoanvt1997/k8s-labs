@@ -1,4 +1,4 @@
-# Negative case 'khong-lam-cung' — validation phải trả exit 3.
+# Negative case 'not-hardened' — validation phải trả exit 3.
 # Deployment này chạy được bình thường và pass baseline. Nó chỉ thiếu đúng thứ
 # bài dạy: drop capabilities, chặn leo thang quyền, rootfs chỉ đọc, bỏ token.
 # Nếu validation vẫn pass ở đây thì nó chỉ đang kiểm "pod có chạy không",

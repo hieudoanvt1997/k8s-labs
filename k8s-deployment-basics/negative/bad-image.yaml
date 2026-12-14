@@ -1,4 +1,4 @@
-# Negative case 'image-khong-ton-tai' — validation phải trả exit 2.
+# Negative case 'image-missing' — validation phải trả exit 2.
 # Digest bịa ra, registry không thể pull. Pod kẹt ImagePullBackOff, không bao
 # giờ Ready. Kiểm rằng validation phân biệt được "sai số lượng" với "pod không
 # chạy được" — hai lỗi khác nhau, hai exit code khác nhau.

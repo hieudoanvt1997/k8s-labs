@@ -45,7 +45,7 @@ ok "một pod api Ready, container đã chạy lại $max lần"
 
 pod=$(k get pods -l app=api -o jsonpath='{.items[0].metadata.name}')
 cur=$(k logs "$pod" 2>/dev/null)
-[[ "$cur" == "lan chay $((max + 1)):"* ]] \
+[[ "$cur" == "run $((max + 1)):"* ]] \
     || bad "kubectl logs in '${cur:-<rỗng>}', cần dòng của lần chạy $((max + 1))" 2
 ok "kubectl logs in lần chạy $((max + 1))"
 
@@ -54,7 +54,7 @@ if (( max == 0 )); then
     (( pcode != 0 )) || bad "container chưa từng chạy lại mà --previous vẫn in '$prev'" 3
     ok "--previous báo lỗi khi container chưa từng chạy lại"
 else
-    [[ $pcode -eq 0 && "$prev" == "lan chay $max:"* ]] \
+    [[ $pcode -eq 0 && "$prev" == "run $max:"* ]] \
         || bad "--previous in '${prev:-<rỗng>}', cần dòng của lần chạy $max" 3
     ok "--previous in lần chạy $max, không xa hơn"
 fi

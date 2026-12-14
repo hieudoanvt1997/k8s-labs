@@ -1,4 +1,4 @@
-# Negative case 'bi-psa-chan' — validation phải trả exit 2.
+# Negative case 'rejected-by-psa' — validation phải trả exit 2.
 # Deployment hợp lệ về cú pháp, nên API server nhận nó. Nhưng ReplicaSet không
 # tạo nổi pod nào vì template vi phạm baseline. Kết quả: Deployment tồn tại,
 # không pod nào chạy. Kiểm rằng validation phân biệt được "cấu hình sai" với

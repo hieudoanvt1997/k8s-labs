@@ -11,7 +11,7 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: chi-trong-team-b
+  name: team-b-only
 spec:
   podSelector: {}
   policyTypes: [Ingress]

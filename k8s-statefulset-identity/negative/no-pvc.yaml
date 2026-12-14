@@ -1,0 +1,57 @@
+# Negative: StatefulSet không có volumeClaimTemplates, volume `data` là emptyDir.
+# Pod vẫn tên web-0, Service vẫn headless, nhưng dữ liệu mất cùng pod:
+# validation phải trả exit 2.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  labels: { app: client }
+spec:
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits:   { cpu: 100m, memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+spec:
+  serviceName: web
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          readinessProbe:
+            tcpSocket: { port: 80 }
+            periodSeconds: 2
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  clusterIP: None
+  selector: { app: web }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

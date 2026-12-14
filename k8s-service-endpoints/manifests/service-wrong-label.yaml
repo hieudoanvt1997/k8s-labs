@@ -3,10 +3,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: web-go-nham
+  name: web-typo
 spec:
   selector:
-    app: khong-co-pod-nao-mang-nhan-nay
+    app: no-pod-has-this-label
   ports:
     - port: 80
       targetPort: 80

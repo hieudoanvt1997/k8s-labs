@@ -6,7 +6,7 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: le-loi
+  name: stray
   labels: { app: web }
 spec:
   containers:

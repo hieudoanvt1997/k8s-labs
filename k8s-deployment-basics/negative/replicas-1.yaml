@@ -1,4 +1,4 @@
-# Negative case 'sai-so-replica' — validation phải trả exit 1.
+# Negative case 'wrong-replica-count' — validation phải trả exit 1.
 # Bài dạy ba replica; manifest này chỉ có một. Nếu validation vẫn pass thì
 # phép kiểm số replica không gác được gì.
 apiVersion: apps/v1

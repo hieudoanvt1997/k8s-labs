@@ -12,7 +12,7 @@ spec:
       containers:
         - name: job
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'doc /data/input.csv: khong tim thay file'; exit 1"]
+          command: ["sh", "-c", "echo 'read /data/input.csv: file not found'; exit 1"]
           resources: { requests: { cpu: 10m, memory: 16Mi } }
 ---
 apiVersion: batch/v1
@@ -27,5 +27,5 @@ spec:
       containers:
         - name: job
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'doc /data/input.csv: khong tim thay file'; exit 1"]
+          command: ["sh", "-c", "echo 'read /data/input.csv: file not found'; exit 1"]
           resources: { requests: { cpu: 10m, memory: 16Mi } }

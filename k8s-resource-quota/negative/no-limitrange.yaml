@@ -1,4 +1,4 @@
-# Negative 'thieu-limitrange' — validation phải trả exit 2.
+# Negative 'missing-limitrange' — validation phải trả exit 2.
 # Có ResourceQuota, không có LimitRange. Deployment tự khai resources nên pod
 # vẫn chạy được — đó chính là cái bẫy: mọi thứ trông ổn, cho tới khi ai đó
 # deploy một manifest không khai gì và bị từ chối mà không hiểu vì sao.
