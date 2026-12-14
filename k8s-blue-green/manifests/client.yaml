@@ -1,11 +1,11 @@
-# Pod client gọi Service web theo hai cách:
-#   - curl: mỗi lần gọi mở một kết nối TCP mới;
-#   - keepalive-client.sh: mở MỘT kết nối TCP tới web:80 và giữ nó, như connection
-#     pool của một HTTP client. Lần gửi thứ nhất chạy ngay; lần thứ n (n = 2, 3)
-#     chỉ chạy khi file /tmp/send-<n> xuất hiện. Mỗi câu trả lời ghi một dòng
-#     "send <n>, conn <k>: ..." ra stdout, k là số thứ tự kết nối TCP. Nếu
-#     kết nối cũ không trả lời được, script ghi lý do, mở kết nối mới (k+1) và
-#     gửi lại trên kết nối mới. Xong lần thứ n thì tạo /tmp/done-<n>.
+# Pod client calls Service web in two ways:
+#   - curl: every call opens a new TCP connection;
+#   - keepalive-client.sh: opens ONE TCP connection to web:80 and keeps it, like
+#     the connection pool of an HTTP client. Send 1 runs at once; send n (n = 2, 3)
+#     runs only when /tmp/send-<n> appears. Each reply is printed as
+#     "send <n>, conn <k>: ..." where k counts TCP connections. If the old
+#     connection cannot answer, the script prints why, opens a new connection
+#     (k+1) and sends again. After send n it creates /tmp/done-<n>.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -14,9 +14,9 @@ data:
   keepalive-client.sh: |
     #!/bin/bash
     trap '' PIPE
-    # Gửi một request HTTP/1.1 trên fd 3 và in body của câu trả lời.
-    # Mã trả về: 0 có câu trả lời, 3 hết 5 giây không có trả lời,
-    # 2 (đọc gặp EOF) hoặc 4 (ghi lỗi): kết nối đã bị đóng.
+    # Send one HTTP/1.1 request on fd 3 and print the reply body.
+    # Exit codes: 0 got a reply, 3 no reply within 5 seconds,
+    # 2 (read hit EOF) or 4 (write failed): the connection is closed.
     send() {
       printf 'GET / HTTP/1.1\r\nHost: web\r\n\r\n' >&3 2>/dev/null || return 4
       local len=0 line rc body
@@ -60,8 +60,13 @@ spec:
     - name: client
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       volumeMounts:
-        - { name: script, mountPath: /opt/keepalive-client }
-      resources: { requests: { cpu: 10m, memory: 16Mi } }
+        - name: script
+          mountPath: /opt/keepalive-client
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
   volumes:
     - name: script
-      configMap: { name: keepalive-client }
+      configMap:
+        name: keepalive-client

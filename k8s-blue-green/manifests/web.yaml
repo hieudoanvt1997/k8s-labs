@@ -1,13 +1,13 @@
-# Hai bản của cùng một app chạy song song: web-blue (bản đang phục vụ) và
-# web-green (bản mới). Hai Deployment dùng chung nhãn app=web và khác nhau ở
-# nhãn version; Service chọn bản nào là chọn theo nhãn version.
+# Two versions of the same app run side by side: web-blue (serving now) and
+# web-green (the new version). Both Deployments share the label app=web and
+# differ only in the label version; the Service picks a version by that label.
 #
-# nginx trả lời mọi path bằng một dòng "version=<bản> pod=<tên pod>", nên nhìn
-# câu trả lời là biết request tới pod nào. Entrypoint của image nginx chạy
-# envsubst trên /etc/nginx/templates/*.template: ${VERSION} lấy từ env của
-# container, còn $hostname là biến của nginx (không phải env) nên giữ nguyên.
-# keepalive_timeout 300s để kết nối giữ lâu của pod client không bị nginx đóng
-# giữa chừng (mặc định 75s).
+# nginx answers every path with one line "version=<version> pod=<pod name>",
+# so each reply tells you which pod served it. The nginx image runs envsubst on
+# /etc/nginx/templates/*.template at start: ${VERSION} comes from the container
+# env, $hostname is an nginx variable and is left as is.
+# keepalive_timeout 300s keeps the client's long-lived connection open for the
+# whole lab (the default is 75s).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -30,27 +30,40 @@ metadata:
 spec:
   replicas: 2
   selector:
-    matchLabels: { app: web, version: blue }
+    matchLabels:
+      app: web
+      version: blue
   template:
     metadata:
-      labels: { app: web, version: blue }
+      labels:
+        app: web
+        version: blue
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
-            - { name: VERSION, value: blue }
-          ports: [{ containerPort: 80 }]
+            - name: VERSION
+              value: blue
+          ports:
+            - containerPort: 80
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet:
+              path: /
+              port: 80
             initialDelaySeconds: 1
             periodSeconds: 2
           volumeMounts:
-            - { name: conf, mountPath: /etc/nginx/templates }
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+            - name: conf
+              mountPath: /etc/nginx/templates
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
       volumes:
         - name: conf
-          configMap: { name: web-conf }
+          configMap:
+            name: web-conf
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -59,24 +72,37 @@ metadata:
 spec:
   replicas: 2
   selector:
-    matchLabels: { app: web, version: green }
+    matchLabels:
+      app: web
+      version: green
   template:
     metadata:
-      labels: { app: web, version: green }
+      labels:
+        app: web
+        version: green
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
-            - { name: VERSION, value: green }
-          ports: [{ containerPort: 80 }]
+            - name: VERSION
+              value: green
+          ports:
+            - containerPort: 80
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet:
+              path: /
+              port: 80
             initialDelaySeconds: 1
             periodSeconds: 2
           volumeMounts:
-            - { name: conf, mountPath: /etc/nginx/templates }
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+            - name: conf
+              mountPath: /etc/nginx/templates
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
       volumes:
         - name: conf
-          configMap: { name: web-conf }
+          configMap:
+            name: web-conf

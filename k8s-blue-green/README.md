@@ -30,16 +30,28 @@ kubectl wait --for=condition=Ready pod/client --timeout=120s
 kubectl apply -f manifests/service.yaml
 for i in $(seq 30); do [ "$(kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.conditions.ready}{"\n"}{end}' | grep -c true)" = 2 ] && exit 0; sleep 1; done; exit 1
 kubectl get service web -o jsonpath='selector: {.spec.selector}{"\n"}'; kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*]}{.metadata.name}{"  generation="}{.metadata.generation}{"\n"}{range .endpoints[*]}{"  "}{.targetRef.name}{"  ready="}{.conditions.ready}{"\n"}{end}{end}'
+kubectl get pods -l app=web -L version -o wide
+kubectl get endpointslices -l kubernetes.io/service-name=web
+bash validation/check.sh blue
 ```
 
 ### 2. Đổi selector, cùng EndpointSlice, endpoint mới
 
 ```bash
-kubectl exec client -- bash -c 'setsid bash /opt/keepalive-client/keepalive-client.sh > /tmp/conn.log 2>&1 < /dev/null &'
+kubectl exec client -- bash -c \
+  'setsid bash /opt/keepalive-client/keepalive-client.sh > /tmp/conn.log 2>&1 < /dev/null &'
+
 kubectl exec client -- sh -c 'for i in $(seq 20); do [ -e /tmp/done-1 ] && exit 0; sleep 0.5; done; exit 1'
-kubectl patch service web -p '{"spec":{"selector":{"version":"green"}}}'
+kubectl exec client -- cat /tmp/conn.log
+kubectl get endpointslices -l kubernetes.io/service-name=web \
+  --watch-only --output-watch-events > /tmp/slice-watch.txt &
+sleep 2; kubectl patch service web -p '{"spec":{"selector":{"version":"green"}}}'
+sleep 5; kill $!; cat /tmp/slice-watch.txt
+
 for i in $(seq 30); do s=$(kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{" "}{.conditions.ready}{"\n"}{end}'); [ "$(echo "$s" | grep -c .)" = 2 ] && [ "$(echo "$s" | grep -c '^web-green-.* true$')" = 2 ] && exit 0; sleep 1; done; exit 1
 kubectl get service web -o jsonpath='selector: {.spec.selector}{"\n"}'; kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*]}{.metadata.name}{"  generation="}{.metadata.generation}{"\n"}{range .endpoints[*]}{"  "}{.targetRef.name}{"  ready="}{.conditions.ready}{"\n"}{end}{end}'
+kubectl get endpointslices -l kubernetes.io/service-name=web
+bash validation/check.sh green
 ```
 
 ### 3. Kết nối mới tới green
@@ -61,10 +73,26 @@ kubectl exec client -- cat /tmp/conn.log
 
 ```bash
 kubectl rollout status -n kube-system ds/kube-proxy --timeout=120s
-kubectl get pods -l app=web -o custom-columns=POD:.metadata.name,VERSION:.metadata.labels.version,IP:.status.podIP; kubectl exec -n kube-system ds/kube-proxy -- iptables-save | grep -E -- '^-A KUBE-SEP-.*/web.* -j DNAT' | sed -E 's/.*--to-destination /DNAT to /'
+kubectl get pods -l app=web \
+  -o custom-columns=POD:.metadata.name,VERSION:.metadata.labels.version,IP:.status.podIP
+kubectl exec -n kube-system ds/kube-proxy -- iptables-save \
+  | grep -E -- '^-A KUBE-SEP-.*/web.* -j DNAT' \
+  | sed -E 's/.*--to-destination /DNAT to /'
+
 ```
 
-### 6. Xoá blue đóng kết nối cũ
+### 6. Quay về blue rồi chuyển lại sang green
+
+```bash
+kubectl patch service web -p '{"spec":{"selector":{"version":"blue"}}}'
+for i in $(seq 30); do s=$(kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{" "}{.conditions.ready}{"\n"}{end}'); [ "$(echo "$s" | grep -c .)" = 2 ] && [ "$(echo "$s" | grep -c '^web-blue-.* true$')" = 2 ] && exit 0; sleep 1; done; exit 1
+bash validation/check.sh blue
+kubectl patch service web -p '{"spec":{"selector":{"version":"green"}}}'
+for i in $(seq 30); do s=$(kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{" "}{.conditions.ready}{"\n"}{end}'); [ "$(echo "$s" | grep -c .)" = 2 ] && [ "$(echo "$s" | grep -c '^web-green-.* true$')" = 2 ] && exit 0; sleep 1; done; exit 1
+bash validation/check.sh green
+```
+
+### 7. Xoá blue đóng kết nối cũ
 
 ```bash
 kubectl delete deployment web-blue
