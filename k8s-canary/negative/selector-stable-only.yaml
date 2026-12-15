@@ -1,6 +1,6 @@
-# Negative: Service web chọn thêm khoá track: stable. Pod canary chạy và Ready
-# nhưng không khớp selector, nên canary nhận 0% thay vì 10%.
-# validation phải trả exit 1.
+# Negative: Service web also selects track: stable. The canary pod runs and is
+# Ready but does not match the selector, so the canary gets 0% instead of 10%.
+# validation must exit 1.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -19,66 +19,100 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web-stable
-  labels: { app: web, track: stable }
+  labels:
+    app: web
+    track: stable
 spec:
   replicas: 9
   selector:
-    matchLabels: { app: web, track: stable }
+    matchLabels:
+      app: web
+      track: stable
   template:
     metadata:
-      labels: { app: web, track: stable }
+      labels:
+        app: web
+        track: stable
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
-            - { name: TRACK, value: stable }
-          ports: [{ containerPort: 80 }]
+            - name: TRACK
+              value: stable
+          ports:
+            - containerPort: 80
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet:
+              path: /
+              port: 80
             initialDelaySeconds: 2
             periodSeconds: 2
           volumeMounts:
-            - { name: conf, mountPath: /etc/nginx/templates }
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+            - name: conf
+              mountPath: /etc/nginx/templates
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
       volumes:
         - name: conf
-          configMap: { name: web-conf }
+          configMap:
+            name: web-conf
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web-canary
-  labels: { app: web, track: canary }
+  labels:
+    app: web
+    track: canary
 spec:
   replicas: 1
   selector:
-    matchLabels: { app: web, track: canary }
+    matchLabels:
+      app: web
+      track: canary
   template:
     metadata:
-      labels: { app: web, track: canary }
+      labels:
+        app: web
+        track: canary
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
-            - { name: TRACK, value: canary }
-          ports: [{ containerPort: 80 }]
+            - name: TRACK
+              value: canary
+          ports:
+            - containerPort: 80
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet:
+              path: /
+              port: 80
             initialDelaySeconds: 2
             periodSeconds: 2
           volumeMounts:
-            - { name: conf, mountPath: /etc/nginx/templates }
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+            - name: conf
+              mountPath: /etc/nginx/templates
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
       volumes:
         - name: conf
-          configMap: { name: web-conf }
+          configMap:
+            name: web-conf
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: web
 spec:
-  selector: { app: web, track: stable }
-  ports: [{ port: 80, targetPort: 80 }]
+  selector:
+    app: web
+    track: stable
+  ports:
+    - port: 80
+      targetPort: 80

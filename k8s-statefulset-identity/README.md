@@ -25,33 +25,58 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 ```bash
 kubectl apply -f manifests/web.yaml -f manifests/client.yaml
 kubectl wait --for=jsonpath='{.status.readyReplicas}'=2 statefulset/web --timeout=180s
-kubectl get pods -l app=web --sort-by=.metadata.name -o 'custom-columns=POD:.metadata.name,HOSTNAME:.spec.hostname,SUBDOMAIN:.spec.subdomain,INDEX:.metadata.labels.apps\.kubernetes\.io/pod-index,PVC:.spec.volumes[?(@.name=="data")].persistentVolumeClaim.claimName'
+kubectl wait --for=condition=Ready pod/client --timeout=120s
+kubectl get pods -l app=web --sort-by=.metadata.name -o custom-columns=\
+'POD:.metadata.name',\
+'HOSTNAME:.spec.hostname',\
+'SUBDOMAIN:.spec.subdomain',\
+'INDEX:.metadata.labels.apps\.kubernetes\.io/pod-index',\
+'PVC:.spec.volumes[?(@.name=="data")].persistentVolumeClaim.claimName'
+
+bash validation/check.sh web-0
 ```
 
 ### 2. Pod tạo lại cùng tên là một pod mới
 
 ```bash
 kubectl get pod web-0 -o custom-columns=POD:.metadata.name,UID:.metadata.uid,IP:.status.podIP
+kubectl exec client -- \
+  curl -sS "http://$(kubectl get pod web-0 -o jsonpath='{.status.podIP}')/boot.txt"
+
 kubectl delete pod web-0
-for i in $(seq 120); do [ "$(kubectl get pod web-0 -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)" = True ] && exit 0; sleep 1; done; exit 1
+kubectl wait --for=create pod/web-0 --timeout=60s
+kubectl wait --for=condition=Ready pod/web-0 --timeout=120s
+
 kubectl get pod web-0 -o custom-columns=POD:.metadata.name,UID:.metadata.uid,IP:.status.podIP
 ```
 
 ### 3. Thiếu headless Service thì không có tên DNS của pod
 
 ```bash
-kubectl wait --for=condition=Ready pod/client --timeout=120s
-kubectl exec client -- sh -c 'getent ahostsv4 web-0.web || echo "getent exit $?: web-0.web not found"'
-kubectl get statefulset web -o jsonpath='{.spec.serviceName}{"\n"}'; kubectl get service web
+kubectl exec client -- sh -c \
+  'getent ahostsv4 web-0.web || echo "getent exit $?: web-0.web not found"'
+
+kubectl get statefulset web -o jsonpath='{.spec.serviceName}{"\n"}'; \
+kubectl get service web
+
 ```
 
 ### 4. Tên web-0.web lấy từ trường hostname trong EndpointSlice
 
 ```bash
 kubectl apply -f manifests/web-svc.yaml
-for i in $(seq 90); do kubectl exec client -- getent ahostsv4 web-0.web >/dev/null && exit 0; sleep 1; done; exit 1
-kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{range .items[*].endpoints[*]}{.hostname}{"  "}{.addresses[0]}{"  "}{.targetRef.name}{"\n"}{end}' | sort
-kubectl exec client -- getent ahostsv4 web-0.web | head -1; echo "IP of pod web-0: $(kubectl get pod web-0 -o jsonpath='{.status.podIP}')"
+for i in $(seq 45); do
+  kubectl exec client -- getent ahostsv4 web-0.web >/dev/null && break
+  sleep 2
+done
+
+kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath=\
+'{range .items[*].endpoints[*]}{.hostname}{"  "}{.addresses[0]}{"  "}'\
+'{.targetRef.name}{"\n"}{end}' | sort
+
+kubectl exec client -- getent ahostsv4 web-0.web | head -1; \
+echo "IP of pod web-0: $(kubectl get pod web-0 -o jsonpath='{.status.podIP}')"
+
 ```
 
 ### 5. Dữ liệu trên PVC sống qua lần xoá pod
@@ -63,14 +88,38 @@ kubectl exec client -- curl -sS http://web-0.web/boot.txt
 ### 6. Controller tạo PVC một lần, tạo pod nhiều lần
 
 ```bash
-kubectl get pvc/data-web-0 pod/web-0 -o 'custom-columns=KIND:.kind,NAME:.metadata.name,CREATED:.metadata.creationTimestamp,CLAIM:.spec.volumes[?(@.name=="data")].persistentVolumeClaim.claimName'
-kubectl get events --field-selector involvedObject.kind=StatefulSet --sort-by=.message -o custom-columns=FROM:.source.component,COUNT:.count,MESSAGE:.message
+kubectl get pvc/data-web-0 pod/web-0 -o custom-columns=\
+'KIND:.kind',\
+'NAME:.metadata.name',\
+'CREATED:.metadata.creationTimestamp',\
+'CLAIM:.spec.volumes[?(@.name=="data")].persistentVolumeClaim.claimName'
+
+kubectl get events --field-selector involvedObject.kind=StatefulSet \
+  --sort-by=.message -o custom-columns=FROM:.source.component,COUNT:.count,MESSAGE:.message
+
+bash validation/check.sh web-0
 ```
 
 ### 7. PV của local-path ghim pod vào một node
 
 ```bash
-kubectl get pvc data-web-0 -o jsonpath='PVC data-web-0  selected-node={.metadata.annotations.volume\.kubernetes\.io/selected-node}  owner={.metadata.ownerReferences[*].kind}{"\n"}'; kubectl get pv "$(kubectl get pvc data-web-0 -o jsonpath='{.spec.volumeName}')" -o jsonpath='PV  nodeAffinity={.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].key} in {.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[*]}  reclaim={.spec.persistentVolumeReclaimPolicy}{"\n"}'; kubectl get pod web-0 -o jsonpath='pod web-0  node={.spec.nodeName}{"\n"}'
+kubectl get pvc data-web-0 -o jsonpath=\
+'PVC data-web-0  selected-node={.metadata.annotations.volume\.kubernetes\.io/selected-node}'\
+'  owner={.metadata.ownerReferences[*].kind}{"\n"}'; \
+kubectl get pv "$(kubectl get pvc data-web-0 -o jsonpath='{.spec.volumeName}')" -o jsonpath=\
+'PV  nodeAffinity={.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].key}'\
+' in {.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[*]}'\
+'  reclaim={.spec.persistentVolumeReclaimPolicy}{"\n"}'; \
+kubectl get pod web-0 -o jsonpath='pod web-0  node={.spec.nodeName}{"\n"}'
+
+```
+
+### 8. Tự làm: web-1 tạo lại giữ dữ liệu của chính nó
+
+```bash
+bash validation/check.sh web-1
+kubectl delete pod web-1
+bash validation/check.sh web-1
 ```
 
 ## Kiểm tra

@@ -1,5 +1,5 @@
-# Negative: Job never đúng, nhưng Job onfailure lại dùng Never, nên Job controller
-# tạo pod mới cho mỗi lần chạy lại. validation phải trả exit 3.
+# Negative: Job never is right, but Job onfailure uses Never instead, so the
+# Job controller creates a new pod for every rerun. The validation must exit 3.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -11,9 +11,15 @@ spec:
       restartPolicy: Never
       containers:
         - name: job
+          command:
+            - sh
+            - -c
+            - "echo 'read /data/input.csv: file not found'; exit 1"
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'read /data/input.csv: file not found'; exit 1"]
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
 ---
 apiVersion: batch/v1
 kind: Job
@@ -26,6 +32,12 @@ spec:
       restartPolicy: Never
       containers:
         - name: job
+          command:
+            - sh
+            - -c
+            - "echo 'read /data/input.csv: file not found'; exit 1"
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'read /data/input.csv: file not found'; exit 1"]
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

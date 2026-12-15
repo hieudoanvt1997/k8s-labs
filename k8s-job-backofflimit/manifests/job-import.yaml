@@ -1,0 +1,22 @@
+# Exercise: a nightly import Job that always fails. As written, nothing is
+# left to read once it fails; make every failed run keep its log.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: import
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: job
+          command:
+            - sh
+            - -c
+            - "echo 'import orders: connect db:5432: connection refused'; exit 1"
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

@@ -1,7 +1,7 @@
-# Pod dùng để gọi đi. Image nginx có sẵn curl và getent, nên không cần thêm
-# image thứ hai phải ghim. dnsPolicy mặc định ClusterFirst: dòng `search` của
-# /etc/resolv.conf bắt đầu bằng namespace của pod, nhờ vậy tên `web-0.web`
-# được ghép thành `web-0.web.<namespace>.svc.cluster.local`.
+# Pod used to make calls. The nginx image already has curl and getent, so no
+# second image needs pinning. With the default dnsPolicy ClusterFirst, the
+# `search` line of /etc/resolv.conf starts with the pod's namespace, so the name
+# `web-0.web` is expanded to `web-0.web.<namespace>.svc.cluster.local`.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -13,5 +13,9 @@ spec:
     - name: client
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 10m, memory: 16Mi }
-        limits:   { cpu: 100m, memory: 64Mi }
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

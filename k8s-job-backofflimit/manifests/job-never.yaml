@@ -1,4 +1,4 @@
-# Job chạy lại bằng cách tạo pod mới (Job controller).
+# The Job reruns the failed program by creating a new pod (Job controller).
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -10,6 +10,12 @@ spec:
       restartPolicy: Never
       containers:
         - name: job
+          command:
+            - sh
+            - -c
+            - "echo 'read /data/input.csv: file not found'; exit 1"
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'read /data/input.csv: file not found'; exit 1"]
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

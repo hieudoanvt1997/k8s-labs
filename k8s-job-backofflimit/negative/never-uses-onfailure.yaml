@@ -1,6 +1,7 @@
-# Negative: Job never lại dùng OnFailure. Nó vẫn hỏng vì backoffLimit, nhưng
-# kubelet chạy lại trong cùng pod và Job controller xoá pod đó: không còn ba pod
-# Failed. validation phải trả exit 2.
+# Negative: Job never uses OnFailure instead. It still fails because of
+# backoffLimit, but kubelet reruns the container inside one pod and the Job
+# controller deletes that pod: no three Failed pods are left. The validation
+# must exit 2.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -12,6 +13,12 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: job
+          command:
+            - sh
+            - -c
+            - "echo 'read /data/input.csv: file not found'; exit 1"
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "echo 'read /data/input.csv: file not found'; exit 1"]
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

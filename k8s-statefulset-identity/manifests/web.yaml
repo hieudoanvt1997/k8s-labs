@@ -1,31 +1,42 @@
-# StatefulSet `web`, 2 bản. `serviceName: web` trỏ tới Service sẽ giữ tên DNS
-# của từng pod; Service đó KHÔNG nằm trong file này (manifests/web-svc.yaml):
-# bài cố ý chạy StatefulSet trước khi có Service để thấy thiếu nó thì hỏng gì.
-#
-# volumeClaimTemplates `data`: StatefulSet controller tạo một PVC cho mỗi pod,
-# tên `data-web-<số thứ tự>`. StorageClass mặc định của kind (local-path) cấp
-# một thư mục trên node cho mỗi PVC.
+# StatefulSet `web`, 2 replicas. `serviceName: web` names the Service that will
+# hold the DNS name of each pod; that Service is NOT in this file
+# (manifests/web-svc.yaml): the lab runs the StatefulSet before the Service
+# exists to see what breaks without it.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: web
 spec:
+  # The Service that gives each pod its DNS name. StatefulSet does not create it.
   serviceName: web
   replicas: 2
+  # One PVC per pod, named data-web-<ordinal>. kind's default StorageClass
+  # (local-path) provisions a directory on a node for each PVC.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 64Mi
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          # Mỗi lần container khởi động, ghi thêm một dòng vào boot.txt
-          # trong volume `data`, rồi chạy nginx phục vụ chính thư mục đó. Số
-          # thứ tự của dòng cho biết volume còn giữ dữ liệu của lần khởi động
-          # trước hay không.
+          # On every container start, append one line to boot.txt on volume
+          # `data`, then run nginx serving that same directory. The line
+          # number tells whether the volume still holds the lines of earlier
+          # starts.
           command:
             - sh
             - -c
@@ -38,18 +49,16 @@ spec:
             - containerPort: 80
               name: http
           readinessProbe:
-            tcpSocket: { port: 80 }
+            tcpSocket:
+              port: 80
             periodSeconds: 2
           volumeMounts:
             - name: data
               mountPath: /usr/share/nginx/html
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
-  volumeClaimTemplates:
-    - metadata:
-        name: data
-      spec:
-        accessModes: [ReadWriteOnce]
-        resources:
-          requests: { storage: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
