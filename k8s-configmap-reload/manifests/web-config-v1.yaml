@@ -1,6 +1,7 @@
-# Cấu hình nginx bản đầu. Key `default.conf` thành file
-# /etc/nginx/conf.d/default.conf trong container; nginx trả nguyên văn chuỗi
-# config=v1 để phía gọi đọc được process đang chạy với bản nào.
+# First nginx config. Key default.conf becomes the file
+# /etc/nginx/conf.d/default.conf in the container; nginx answers with the
+# literal string config=v1, so a caller can tell which version the running
+# process uses.
 apiVersion: v1
 kind: ConfigMap
 metadata:

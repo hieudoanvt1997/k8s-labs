@@ -1,5 +1,6 @@
-# Ingress "chép từ tài liệu khác": khai class `nginx`, trong khi controller của
-# cụm là Traefik và IngressClass duy nhất tên `traefik`. Backend vẫn đúng.
+# Ingress "copied from somewhere else": it declares class `nginx`, while the
+# cluster's controller is Traefik and its only IngressClass is `traefik`.
+# The backend is correct.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

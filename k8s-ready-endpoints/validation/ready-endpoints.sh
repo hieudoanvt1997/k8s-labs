@@ -1,32 +1,33 @@
 #!/usr/bin/env bash
-# Bốn phép kiểm cho bài k8s-ready-endpoints.
+# Four checks for lesson k8s-ready-endpoints.
 #
-#   0  bốn phép đều đạt
-#   1  chưa đủ 3 pod web ở phase Running — bài cần pod CHẠY rồi mới nói
-#      được chuyện Running mà không nhận lưu lượng
-#   2  EndpointSlice của Service web không có endpoint nào — selector không
-#      khớp pod; đây là kiểu hỏng KHÁC kiểu bài dạy
-#   3  có endpoint nhưng chưa đủ 3 endpoint ready=true — readiness probe hỏng,
-#      đúng kiểu hỏng bài dạy (ở trạng thái cuối bài, probe phải đã được sửa)
-#   4  đủ endpoint ready mà client vẫn không nhận HTTP 200 qua Service — lỗi
-#      nằm sau EndpointSlice (vd. targetPort sai)
-#   9  lỗi công cụ hoặc thiếu pod client
+#   0  all four checks pass
+#   1  fewer than 3 web pods in phase Running: the lesson needs the pods
+#      RUNNING before it can talk about Running pods that get no traffic
+#   2  the EndpointSlice of Service web has no endpoint: the selector matches
+#      no pod; this is a DIFFERENT fault from the one the lesson teaches
+#   3  endpoints exist but fewer than 3 are ready=true: the readiness probe is
+#      broken, the fault the lesson teaches (at the end of the lesson the probe
+#      must already be fixed)
+#   4  enough ready endpoints but client still gets no HTTP 200 through the
+#      Service: the fault is behind the EndpointSlice (e.g. wrong targetPort)
+#   9  tool error or pod client missing
 #
-# Dùng: ready-endpoints.sh <namespace> [wait_seconds]
+# Usage: ready-endpoints.sh <namespace> [wait_seconds]
 set -uo pipefail
 
-if [[ $# -lt 1 ]]; then printf '  LỖI   thiếu tham số namespace\n' >&2; exit 9; fi
+if [[ $# -lt 1 ]]; then printf '  ERROR missing namespace argument\n' >&2; exit 9; fi
 NS=$1; WAIT=${2:-90}; checks=0
 ok()  { checks=$((checks+1)); printf '  ok    %s\n' "$1"; }
-bad() { printf '  LỖI   %s\n' "$1" >&2; exit "$2"; }
+bad() { printf '  ERROR %s\n' "$1" >&2; exit "$2"; }
 
-command -v kubectl >/dev/null || bad "không có kubectl trong PATH" 9
+command -v kubectl >/dev/null || bad "kubectl not found in PATH" 9
 kubectl -n "$NS" version --request-timeout=10s >/dev/null 2>&1 \
   || kubectl cluster-info --request-timeout=10s >/dev/null 2>&1 \
-  || bad "không kết nối được cluster" 9
+  || bad "cannot reach the cluster" 9
 
-# 1 — pod web phải CHẠY. Đọc phase, không đọc Ready: phép kiểm này tách
-# "container không lên" khỏi "container lên mà chưa sẵn sàng".
+# 1 - web pods must be RUNNING. Read the phase, not Ready: this check separates
+# "container did not start" from "container started but is not ready".
 deadline=$((SECONDS + WAIT)); running=0
 while (( SECONDS < deadline )); do
     running=$(kubectl -n "$NS" get pods -l app=web --field-selector=status.phase=Running \
@@ -34,12 +35,12 @@ while (( SECONDS < deadline )); do
     (( running >= 3 )) && break
     sleep 2
 done
-(( running >= 3 )) || bad "chỉ $running/3 pod web ở phase Running sau ${WAIT}s" 1
-ok "$running pod web ở phase Running"
+(( running >= 3 )) || bad "only $running/3 web pods in phase Running after ${WAIT}s" 1
+ok "$running web pods in phase Running"
 
-# 2 + 3 — đọc điều kiện ready của từng endpoint trong EndpointSlice. Chờ tới
-# khi đủ 3 endpoint ready=true hoặc hết hạn, rồi mới phân loại: rỗng hoàn
-# toàn (selector) khác với có mà chưa ready (readiness).
+# 2 + 3 - read the ready condition of every endpoint in the EndpointSlice. Wait
+# until 3 endpoints are ready=true or time runs out, then classify: completely
+# empty (selector) is different from present but not ready (readiness).
 deadline=$((SECONDS + WAIT)); total=0; nready=0
 while (( SECONDS < deadline )); do
     conds=$(kubectl -n "$NS" get endpointslices -l kubernetes.io/service-name=web \
@@ -49,12 +50,12 @@ while (( SECONDS < deadline )); do
     (( nready >= 3 )) && break
     sleep 2
 done
-(( total > 0 )) || bad "EndpointSlice của web không có endpoint nào — selector không khớp pod" 2
-ok "EndpointSlice của web có $total endpoint"
-(( nready >= 3 )) || bad "chỉ $nready/$total endpoint ready=true sau ${WAIT}s — readiness probe chưa đạt" 3
-ok "$nready endpoint ready=true"
+(( total > 0 )) || bad "EndpointSlice of web has no endpoint: the selector matches no pod" 2
+ok "EndpointSlice of web has $total endpoints"
+(( nready >= 3 )) || bad "only $nready/$total endpoints ready=true after ${WAIT}s: readiness probe not passing" 3
+ok "$nready endpoints ready=true"
 
-# 4 — lưu lượng qua Service thật sự tới được pod. Cần pod client Ready.
+# 4 - traffic through the Service really reaches a pod. Needs pod client Ready.
 deadline=$((SECONDS + WAIT)); cready=""
 while (( SECONDS < deadline )); do
     cready=$(kubectl -n "$NS" get pod client \
@@ -62,7 +63,7 @@ while (( SECONDS < deadline )); do
     [[ "$cready" == "True" ]] && break
     sleep 2
 done
-[[ "$cready" == "True" ]] || bad "pod client không Ready (Ready=${cready:-không có})" 9
+[[ "$cready" == "True" ]] || bad "pod client is not Ready (Ready=${cready:-none})" 9
 
 code=""
 for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -70,8 +71,8 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     [[ "$code" == "200" ]] && break
     sleep 2
 done
-[[ "$code" == "200" ]] || bad "client gọi http://web nhận '${code:-không gì}', không phải 200" 4
-ok "client gọi http://web nhận 200"
+[[ "$code" == "200" ]] || bad "client calling http://web got '${code:-nothing}', not 200" 4
+ok "client calling http://web got 200"
 
 printf 'checks=%d\n' "$checks"
 exit 0

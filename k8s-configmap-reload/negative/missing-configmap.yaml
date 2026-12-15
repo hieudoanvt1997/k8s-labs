@@ -1,6 +1,6 @@
-# Negative: Deployment trỏ vào ConfigMap `web-config-old` không tồn tại. kubelet
-# không mount được volume (event FailedMount), container không bao giờ chạy,
-# Deployment không Available. validation phải trả exit 1.
+# Negative: the Deployment points at ConfigMap web-config-old, which does not
+# exist. kubelet cannot mount the volume (event FailedMount), the container never
+# runs, the Deployment never becomes Available. Validation must exit 1.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -22,23 +22,33 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet:
+              path: /
+              port: 80
             initialDelaySeconds: 2
             periodSeconds: 2
           volumeMounts:
-            - { name: conf, mountPath: /etc/nginx/conf.d, readOnly: true }
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       volumes:
         - name: conf
           configMap:

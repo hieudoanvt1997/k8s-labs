@@ -1,6 +1,7 @@
-# Negative: class đúng nên Traefik nhận Ingress và ghi status, nhưng backend
-# trỏ cổng 8080 trong khi Service web chỉ có cổng 80. Traefik bỏ path đó
-# ("Cannot create service") ⇒ không có luật cho host ⇒ 404. validation: exit 3.
+# Negative: the class is correct, so Traefik picks up the Ingress and writes
+# its status, but the backend points at port 8080 while Service web only has
+# port 80. Traefik drops that path ("Cannot create service"), so there is no
+# rule for the host and requests get 404. Validation must exit 3.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,24 +9,31 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: web
 spec:
-  selector: { app: web }
+  selector:
+    app: web
   ports:
     - port: 80
       targetPort: 80
@@ -43,4 +51,7 @@ spec:
           - path: /
             pathType: Prefix
             backend:
-              service: { name: web, port: { number: 8080 } }
+              service:
+                name: web
+                port:
+                  number: 8080

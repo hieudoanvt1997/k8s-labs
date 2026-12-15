@@ -1,8 +1,8 @@
-# Pod dùng để gọi đi. Image nginx có sẵn curl và getent, nên không cần thêm
-# image thứ hai phải ghim.
+# The pod that makes the calls. The nginx image already has curl and getent,
+# so no second image has to be pinned.
 #
-# Không khai dnsPolicy: mặc định là ClusterFirst — chính giá trị khiến kubelet
-# ghi namespace của pod vào dòng `search` của /etc/resolv.conf.
+# No dnsPolicy is set, so it is ClusterFirst: the value that makes kubelet put
+# the pod's namespace into the `search` line of /etc/resolv.conf.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -14,5 +14,9 @@ spec:
     - name: client
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 10m, memory: 16Mi }
-        limits:   { cpu: 100m, memory: 64Mi }
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

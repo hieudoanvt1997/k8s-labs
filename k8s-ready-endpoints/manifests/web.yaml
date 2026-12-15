@@ -1,9 +1,11 @@
-# Ba pod nginx sau một Service. Readiness probe CỐ Ý trỏ vào `/ready`, một
-# path nginx không có (trả 404) — đây là chỗ hỏng của bài.
+# Three nginx pods behind a Service. The readiness probe points at /ready ON
+# PURPOSE: nginx has no such path and answers 404. That is the fault this lab
+# is about.
 #
-# Container vẫn khởi động bình thường, nên pod lên `Running` và ở yên đó:
-# readiness probe thất bại không làm kubelet restart container (đó là việc
-# của liveness probe), nó chỉ giữ điều kiện `Ready` của pod ở `False`.
+# The container still starts normally, so the pod reaches Running and stays
+# there: a failing readiness probe does not make kubelet restart the container
+# (that is the job of a liveness probe), it only keeps the pod's Ready
+# condition at False.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,23 +24,27 @@ spec:
     spec:
       containers:
         - name: web
-          # Ghim bằng digest (P4). Phải khớp spec.environment.images.nginx.
+          # Pinned by digest. Must match spec.environment.images.nginx.
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           ports:
             - containerPort: 80
+          # initialDelaySeconds: the first probe runs 2 seconds after the
+          # container starts. Without it the first probe can arrive before nginx
+          # opens port 80, and kubelet records an extra "connection refused"
+          # event for some pods: the number of events then depends on timing.
           readinessProbe:
             httpGet:
               path: /ready
               port: 80
-            # Lần probe đầu chờ 2 giây sau khi container khởi động. Không có
-            # dòng này, lần probe đầu có thể đến trước khi nginx mở cổng 80 và
-            # kubelet ghi thêm một event `connection refused` cho mỗi pod —
-            # số event khi đó tuỳ thời điểm, và bằng chứng không lặp lại được.
             initialDelaySeconds: 2
             periodSeconds: 2
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
 ---
 apiVersion: v1
 kind: Service

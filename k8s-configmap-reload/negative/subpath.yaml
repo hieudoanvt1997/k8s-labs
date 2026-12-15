@@ -1,6 +1,6 @@
-# Negative: mount đúng ConfigMap nhưng qua subPath (một file). nginx chạy đúng
-# bản hiện tại, nhưng file mount bằng subPath không bao giờ nhận bản cập nhật
-# của ConfigMap. validation phải trả exit 2.
+# Negative: the right ConfigMap, but mounted through subPath (a single file).
+# nginx serves the current version, but a file mounted with subPath never gets
+# ConfigMap updates. Validation must exit 2.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -22,23 +22,34 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           readinessProbe:
-            httpGet: { path: /, port: 80 }
+            httpGet:
+              path: /
+              port: 80
             initialDelaySeconds: 2
             periodSeconds: 2
           volumeMounts:
-            - { name: conf, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf, readOnly: true }
+            - name: conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       volumes:
         - name: conf
           configMap:

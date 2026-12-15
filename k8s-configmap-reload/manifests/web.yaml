@@ -1,6 +1,6 @@
-# Deployment `web` (1 bản sao) đọc cấu hình từ ConfigMap `web-config`, mount
-# dạng volume vào /etc/nginx/conf.d (cả thư mục, KHÔNG dùng subPath), và
-# Service `web` trước nó.
+# Deployment web (1 replica) reads its config from ConfigMap web-config,
+# mounted as a volume on the whole directory /etc/nginx/conf.d (NOT with
+# subPath), and Service web in front of it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: web
-          # Ghim bằng digest (P4). Phải khớp spec.environment.images.nginx.
+          # Pinned by digest. Must match spec.environment.images.nginx.
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           ports:
             - containerPort: 80
@@ -29,13 +29,17 @@ spec:
               port: 80
             initialDelaySeconds: 2
             periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
           volumeMounts:
             - name: conf
               mountPath: /etc/nginx/conf.d
               readOnly: true
-          resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
       volumes:
         - name: conf
           configMap:

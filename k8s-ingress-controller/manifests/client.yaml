@@ -1,4 +1,4 @@
-# Pod gọi thử: gửi request tới Service của controller kèm header Host.
+# Test client: sends requests to the controller's Service with a Host header.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -10,5 +10,9 @@ spec:
     - name: client
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 10m, memory: 16Mi }
-        limits:   { cpu: 100m, memory: 64Mi }
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

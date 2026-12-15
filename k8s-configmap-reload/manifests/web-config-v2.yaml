@@ -1,4 +1,4 @@
-# Cùng ConfigMap, chỉ đổi chuỗi trả về sang v2. Không đụng tới Deployment.
+# Same ConfigMap, only the answer changes to v2. Deployment web is not touched.
 apiVersion: v1
 kind: ConfigMap
 metadata:

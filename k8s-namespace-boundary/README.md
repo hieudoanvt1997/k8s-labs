@@ -26,16 +26,25 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 kubectl create namespace team-b
 kubectl apply -n team-b -f manifests/api.yaml
 kubectl apply -f manifests/api.yaml
-kubectl wait -n team-b --for=condition=Available deploy/api --timeout=120s && kubectl wait --for=condition=Available deploy/api --timeout=120s
+kubectl apply -f manifests/client.yaml
+kubectl wait -n team-b --for=condition=Available deploy/api --timeout=120s &&
+  kubectl wait --for=condition=Available deploy/api --timeout=120s
+
+kubectl wait --for=condition=Ready pod/client --timeout=120s
 kubectl wait -n kube-system --for=condition=Ready pod/etcd-lab-control-plane --timeout=120s
-kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt --key=/etc/kubernetes/pki/etcd/healthcheck-client.key get /registry/services/specs/ --prefix --keys-only | grep registry
+kubectl get service -A --field-selector metadata.name=api
+kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt \
+  --key=/etc/kubernetes/pki/etcd/healthcheck-client.key \
+  get /registry/services/specs/ --prefix --keys-only | grep registry
+
 ```
 
 ### 2. Tên ngắn được phân giải theo namespace của pod gọi
 
 ```bash
-kubectl apply -f manifests/client.yaml
-kubectl wait --for=condition=Ready pod/client --timeout=120s
 kubectl exec client -- curl -sS http://api
 ```
 
@@ -43,20 +52,35 @@ kubectl exec client -- curl -sS http://api
 
 ```bash
 kubectl exec client -- cat /etc/resolv.conf
+bash validation/check.sh names
 ```
 
 ### 4. Mạng không có ranh giới namespace
 
 ```bash
 kubectl exec client -- curl -sS http://api.team-b
+bash validation/check.sh blocked
 ```
 
 ### 5. Thứ thật sự chặn mạng là NetworkPolicy
 
 ```bash
 kubectl apply -n team-b -f manifests/team-b-only.yaml
-kubectl exec client -- sh -c 'for i in $(seq 30); do curl -s -m 2 -o /dev/null http://api.team-b || exit 0; sleep 1; done; exit 1'
+kubectl exec client -- sh -c 'for i in $(seq 30); do
+  curl -s -m 2 -o /dev/null http://api.team-b || exit 0; sleep 1; done; exit 1'
+
 kubectl exec client -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://api.team-b
+bash validation/check.sh blocked
+```
+
+### 6. Tự làm: pod trong team-b vẫn gọi được api
+
+```bash
+bash validation/check.sh same-namespace
+kubectl apply -n team-b -f manifests/client.yaml
+kubectl wait -n team-b --for=condition=Ready pod/client --timeout=120s
+kubectl exec -n team-b client -- curl -sS http://api
+bash validation/check.sh same-namespace
 ```
 
 ## Kiểm tra

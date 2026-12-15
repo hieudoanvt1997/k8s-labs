@@ -1,6 +1,6 @@
-# Negative: pod client chạy nhưng không bao giờ Ready (readiness luôn hỏng).
-# Mọi phép kiểm sau đó cần exec vào client, nên validation phải dừng sớm và
-# phân loại đúng: exit 1.
+# Negative: pod client runs but never becomes Ready (its readiness probe always
+# fails). Every later check has to exec into client, so validation must stop
+# early and classify it correctly: exit 1.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -13,8 +13,13 @@ spec:
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       readinessProbe:
         exec:
-          command: ["false"]
+          command:
+            - "false"
         periodSeconds: 2
       resources:
-        requests: { cpu: 10m, memory: 16Mi }
-        limits:   { cpu: 100m, memory: 64Mi }
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi

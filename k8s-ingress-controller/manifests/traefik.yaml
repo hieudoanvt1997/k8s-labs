@@ -1,15 +1,16 @@
-# Một ingress controller tối giản: Traefik với provider kubernetesIngress.
+# A minimal ingress controller: Traefik with the kubernetesIngress provider.
 #
-# Mọi thứ Traefik cần để biến Ingress thành luật định tuyến nằm ở đây:
-#   - quyền ĐỌC Ingress, IngressClass, Service, EndpointSlice, Secret, Node
-#     (Node: provider mở informer cho tài nguyên cấp cụm khi không tắt
-#     disableClusterScopeResources)
-#   - quyền GHI đúng một thứ: subresource ingresses/status
-#   - IngressClass `traefik` với spec.controller = traefik.io/ingress-controller,
-#     chuỗi Traefik so khớp trong mã nguồn (pkg/provider/kubernetes/ingress)
+# Everything Traefik needs to turn Ingress objects into routing rules is here:
+#   - permission to READ Ingress, IngressClass, Service, EndpointSlice, Secret,
+#     Node (Node: the provider opens informers for cluster-scoped resources
+#     unless disableClusterScopeResources is set)
+#   - permission to WRITE exactly one thing: the ingresses/status subresource
+#   - IngressClass `traefik` with spec.controller = traefik.io/ingress-controller,
+#     the string Traefik matches in its source (pkg/provider/kubernetes/ingress)
 #
-# publishedService=ingress/traefik: Traefik chép ClusterIP của Service này vào
-# status.loadBalancer của mọi Ingress nó nhận. Cột ADDRESS lấy từ đó.
+# publishedService=ingress/traefik: Traefik copies the ClusterIP of this Service
+# into status.loadBalancer of every Ingress it picks up. The ADDRESS column
+# comes from there.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -26,18 +27,38 @@ kind: ClusterRole
 metadata:
   name: traefik
 rules:
-  - apiGroups: [""]
-    resources: [services, secrets, nodes]
-    verbs: [get, list, watch]
-  - apiGroups: [discovery.k8s.io]
-    resources: [endpointslices]
-    verbs: [list, watch]
-  - apiGroups: [networking.k8s.io]
-    resources: [ingresses, ingressclasses]
-    verbs: [get, list, watch]
-  - apiGroups: [networking.k8s.io]
-    resources: [ingresses/status]
-    verbs: [update]
+  - apiGroups:
+      - ""
+    resources:
+      - services
+      - secrets
+      - nodes
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - discovery.k8s.io
+    resources:
+      - endpointslices
+    verbs:
+      - list
+      - watch
+  - apiGroups:
+      - networking.k8s.io
+    resources:
+      - ingresses
+      - ingressclasses
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - networking.k8s.io
+    resources:
+      - ingresses/status
+    verbs:
+      - update
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -79,7 +100,7 @@ spec:
       serviceAccountName: traefik
       containers:
         - name: traefik
-          # Ghim bằng digest (P4). Phải khớp spec.environment.images.traefik.
+          # Pinned by digest (P4). Must match spec.environment.images.traefik.
           image: traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
           args:
             - --entryPoints.web.address=:8000
@@ -102,8 +123,12 @@ spec:
             initialDelaySeconds: 2
             periodSeconds: 2
           resources:
-            requests: { cpu: 50m, memory: 64Mi }
-            limits:   { cpu: 500m, memory: 192Mi }
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
 ---
 apiVersion: v1
 kind: Service

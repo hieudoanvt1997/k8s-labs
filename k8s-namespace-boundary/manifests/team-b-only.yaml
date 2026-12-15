@@ -1,20 +1,21 @@
-# NetworkPolicy đặt trong team-b: mọi pod của team-b chỉ nhận lưu lượng vào
-# từ pod CÙNG namespace.
+# NetworkPolicy placed in team-b: every pod of team-b accepts incoming traffic
+# only from pods in the SAME namespace.
 #
-# `from.podSelector: {}` KHÔNG kèm namespaceSelector nghĩa là "mọi pod trong
-# namespace của chính policy này". Đây là chỗ namespace bắt đầu có nghĩa với
-# mạng — vì có một policy đọc nó, không phải vì bản thân namespace chặn gì.
+# `from.podSelector: {}` with no namespaceSelector means "any pod in the
+# namespace of this policy". This is where a namespace starts to matter to the
+# network: because a policy reads it, not because the namespace blocks anything.
 #
-# API server chỉ lưu object này. Thứ cưỡng chế là plugin mạng; ở kind đó là
-# kindnetd (dùng kube-network-policies). Plugin không hỗ trợ thì object vẫn
-# tạo được, và không chặn gì cả.
+# The API server only stores this object. The network plugin enforces it; on
+# kind that is kindnetd (using kube-network-policies). A plugin without
+# NetworkPolicy support still lets the object be created, and blocks nothing.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: team-b-only
 spec:
   podSelector: {}
-  policyTypes: [Ingress]
+  policyTypes:
+    - Ingress
   ingress:
     - from:
         - podSelector: {}

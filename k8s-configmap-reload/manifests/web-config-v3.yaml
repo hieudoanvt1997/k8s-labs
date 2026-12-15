@@ -1,5 +1,5 @@
-# Bản thứ ba, apply ngay trước `kubectl rollout restart`, không chờ kubelet
-# đồng bộ volume.
+# Third version, applied right before kubectl rollout restart, without waiting
+# for kubelet to sync the volume.
 apiVersion: v1
 kind: ConfigMap
 metadata:
