@@ -1,0 +1,63 @@
+# Deployment api asks the scheduler for 64 CPUs (requests.cpu) and sets the
+# same number as its CPU limit. No node in a small cluster has 64 CPUs.
+#
+# ConfigMap cpu-meter holds a script that reads the container's own cgroup;
+# it is mounted at /opt/lab/cpu-usage.sh.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cpu-meter
+data:
+  cpu-usage.sh: |
+    # Measure how much CPU time this container gets, from its own cgroup.
+    # cpu.max is "<quota> <period>" in microseconds: the container may run for
+    # <quota> us in every <period> us. cpu.stat counts CPU time used
+    # (usage_usec), periods elapsed (nr_periods) and periods in which the
+    # kernel made the container wait (nr_throttled).
+    cd /sys/fs/cgroup
+    secs=${1:-10}
+    read_stat() { grep -E '^(usage_usec|nr_periods|nr_throttled) ' cpu.stat | cut -d' ' -f2; }
+    set -- $(read_stat)
+    sleep "$secs"
+    set -- "$@" $(read_stat)
+    echo "cpu.max:              $(cat cpu.max)"
+    echo "CPU time used in ${secs}s: $(( ($4 - $1) / 1000 )) ms"
+    echo "periods throttled:    $(( $6 - $3 )) of $(( $5 - $2 ))"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: api
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          # Stand-in for a CPU-heavy app: one process that always wants a full CPU.
+          command:
+            - sh
+            - -c
+            - exec yes > /dev/null
+          resources:
+            requests:
+              cpu: "64"
+              memory: 32Mi
+            limits:
+              cpu: "64"
+              memory: 64Mi
+          volumeMounts:
+            - name: cpu-meter
+              mountPath: /opt/lab
+      volumes:
+        - name: cpu-meter
+          configMap:
+            name: cpu-meter

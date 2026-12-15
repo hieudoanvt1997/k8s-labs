@@ -1,0 +1,44 @@
+# Negative: the env var is correct, but the ConfigMap is mounted only through
+# subPath, with no whole-directory mount. Nothing in the container picks up an
+# update while it runs. Validation must exit 4.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  greeting: v1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+spec:
+  containers:
+    - name: app
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      command:
+        - sh
+        - -c
+        - while [ ! -e /tmp/stop ]; do sleep 1; done
+      env:
+        - name: GREETING
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: greeting
+      volumeMounts:
+        - name: cfg
+          mountPath: /etc/app/greeting
+          subPath: greeting
+          readOnly: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+  volumes:
+    - name: cfg
+      configMap:
+        name: app-config

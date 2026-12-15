@@ -1,0 +1,7 @@
+# Same ConfigMap, only the value changes to v2. The pod is not touched.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  greeting: v2

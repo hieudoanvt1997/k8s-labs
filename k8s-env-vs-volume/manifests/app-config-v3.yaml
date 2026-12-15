@@ -1,0 +1,7 @@
+# Same ConfigMap again, value v3. Used in the "do it yourself" part of the lab.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  greeting: v3

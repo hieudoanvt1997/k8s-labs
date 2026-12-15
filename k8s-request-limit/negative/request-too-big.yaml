@@ -1,0 +1,72 @@
+# Negative: requests.cpu is 64, no node has room, the api pod stays Pending.
+# The grader must exit 1.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cpu-meter
+data:
+  cpu-usage.sh: |
+    # Same script as manifests/api.yaml.
+    cd /sys/fs/cgroup
+    echo "cpu.max: $(cat cpu.max)"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: api
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - exec sleep infinity
+          resources:
+            requests:
+              cpu: "64"
+              memory: 32Mi
+            limits:
+              cpu: "64"
+              memory: 64Mi
+          volumeMounts:
+            - name: cpu-meter
+              mountPath: /opt/lab
+      volumes:
+        - name: cpu-meter
+          configMap:
+            name: cpu-meter
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cache
+  labels:
+    app: cache
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: cache
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      command:
+        - sh
+        - -c
+        - head -c 100M /dev/zero | tail > /dev/null && echo "loaded 100 MiB" && exec sleep infinity
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 256Mi

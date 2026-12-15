@@ -1,0 +1,50 @@
+# Pod app reads the same key (greeting) of ConfigMap app-config in three ways:
+#   - env var GREETING (valueFrom.configMapKeyRef)
+#   - volume cfg mounted as a whole directory at /config   => /config/greeting
+#   - the same volume cfg, one file mounted with subPath   => /etc/app/greeting
+# The main process (PID 1) is a sh loop that exits with code 0 once /tmp/stop
+# exists, so the container can restart while the pod stays the same.
+# sh rather than nginx: nginx overwrites the memory holding its environment when
+# it sets its process title, so /proc/1/environ of nginx no longer shows GREETING.
+# A bare pod (no Deployment): kubelet restarts the container inside the same pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+  labels:
+    app: app
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: app
+      # Pinned by digest. Must match spec.environment.images.nginx.
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      command:
+        - sh
+        - -c
+        - while [ ! -e /tmp/stop ]; do sleep 1; done
+      env:
+        - name: GREETING
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: greeting
+      volumeMounts:
+        - name: cfg
+          mountPath: /config
+          readOnly: true
+        - name: cfg
+          mountPath: /etc/app/greeting
+          subPath: greeting
+          readOnly: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+  volumes:
+    - name: cfg
+      configMap:
+        name: app-config

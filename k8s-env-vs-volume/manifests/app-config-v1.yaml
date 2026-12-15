@@ -1,0 +1,8 @@
+# First version: one key, greeting, with value v1. Pod app reads this key
+# as an env var, from a whole-directory volume mount, and through subPath.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  greeting: v1

@@ -1,0 +1,29 @@
+# Pod cache loads 100 MiB into memory, but its memory limit is 64Mi.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cache
+  labels:
+    app: cache
+spec:
+  # Never restart: the pod keeps the state of its first run, so the reason it
+  # stopped stays readable in status.
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: cache
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      # Stand-in for an app that loads 100 MiB of data into memory at start.
+      # tail keeps a line with no newline in memory until the input ends, so it
+      # holds all 100 MiB from head at once.
+      command:
+        - sh
+        - -c
+        - head -c 100M /dev/zero | tail > /dev/null && echo "loaded 100 MiB" && exec sleep infinity
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
