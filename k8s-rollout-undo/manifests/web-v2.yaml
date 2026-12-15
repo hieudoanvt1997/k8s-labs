@@ -1,5 +1,5 @@
-# Bản v2 của Deployment web: chỉ đổi APP_VERSION trong pod template, nên
-# Deployment controller tạo ReplicaSet mới với revision 2.
+# Version v2 of Deployment web: only APP_VERSION in the pod template changes,
+# so the Deployment controller creates a new ReplicaSet with revision 2.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,7 +20,10 @@ spec:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
+            # The only field of the pod template that differs between v1 and v2.
             - name: APP_VERSION
               value: v2
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi

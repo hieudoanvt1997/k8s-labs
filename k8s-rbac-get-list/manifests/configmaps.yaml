@@ -1,0 +1,14 @@
+# Two ConfigMaps for the exercise: the support team needs app-config only.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  LOG_LEVEL: info
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: other-config
+data:
+  NOTE: not-for-the-support-team

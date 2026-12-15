@@ -1,39 +1,40 @@
 #!/usr/bin/env bash
-# Phép kiểm cho bài k8s-rbac-get-list.
+# Validation for the k8s-rbac-get-list lesson.
 #
-#   0  mọi phép đều đạt
-#   1  người dùng dev không get được pod web (Role thiếu verb get)
-#   2  người dùng dev không list được pod (Role thiếu verb list)
-#   3  người dùng qa sai phạm vi: list được mọi pod (Role thiếu resourceNames),
-#      hoặc không đọc được pod web kể cả khi lọc bằng metadata.name
-#   9  lỗi công cụ
+#   0  every check passes
+#   1  user dev cannot get pod web (the Role lacks verb get)
+#   2  user dev cannot list pods (the Role lacks verb list)
+#   3  user qa has the wrong scope: lists every pod (the Role lacks resourceNames),
+#      or cannot read pod web even when filtering by metadata.name
+#   9  tool error
 #
-# Mọi phép kiểm hỏi API server bằng impersonation (--as): RBAC authorizer trả
-# lời đúng như khi chính người dùng đó gửi request.
+# Every check asks the API server through impersonation (--as): the RBAC
+# authorizer answers exactly as when that user sends the request.
 #
-# Dùng: rbac-get-list.sh <namespace> [wait_seconds]
+# Usage: rbac-get-list.sh <namespace> [wait_seconds]
 set -uo pipefail
 
-if [[ $# -lt 1 ]]; then printf '  LỖI   thiếu tham số namespace\n' >&2; exit 9; fi
+if [[ $# -lt 1 ]]; then printf '  FAIL  missing namespace argument\n' >&2; exit 9; fi
 NS=$1
 checks=0
 ok()  { checks=$((checks+1)); printf '  ok    %s\n' "$1"; }
-bad() { printf '  LỖI   %s\n' "$1" >&2; exit "$2"; }
+bad() { printf '  FAIL  %s\n' "$1" >&2; exit "$2"; }
 
-command -v kubectl >/dev/null || bad "không có kubectl trong PATH" 9
-kubectl cluster-info --request-timeout=10s >/dev/null 2>&1 || bad "không kết nối được cluster" 9
+command -v kubectl >/dev/null || bad "kubectl not found in PATH" 9
+kubectl cluster-info --request-timeout=10s >/dev/null 2>&1 || bad "cannot reach the cluster" 9
 
-# `auth can-i` thoát 0 khi yes, 1 khi no; mã khác là lỗi công cụ.
+# `auth can-i` exits 0 on yes, 1 on no; any other code is a tool error.
 can() {
     local out rc
     out=$(kubectl -n "$NS" auth can-i "$@" 2>&1); rc=$?
-    if (( rc > 1 )); then bad "auth can-i $* lỗi: $out" 9; fi
+    if (( rc > 1 )); then bad "auth can-i $* failed: $out" 9; fi
     return "$rc"
 }
 
-# RBAC authorizer đọc Role/RoleBinding qua informer: vừa apply xong có thể trễ
-# một nhịp. Phép kiểm "phải được phép" thử lại tới hạn chờ; phép kiểm "phải bị
-# từ chối" chạy sau các phép đã được phép, nên lúc đó cache đã có Role.
+# The RBAC authorizer reads Role/RoleBinding through an informer: right after
+# an apply it can lag a moment. "Must be allowed" checks retry until the wait
+# limit; "must be denied" checks run after the allowed ones, when the cache
+# already holds the Role.
 WAIT=${2:-20}; (( WAIT > 20 )) && WAIT=20
 eventually() {
     local deadline=$((SECONDS + WAIT))
@@ -47,19 +48,19 @@ qa_web() {
     kubectl -n "$NS" get pods --as=qa --field-selector metadata.name=web -o name >/dev/null 2>&1
 }
 
-eventually can get pods/web --as=dev || bad "dev không get được pods/web" 1
-ok "dev get được pods/web"
+eventually can get pods/web --as=dev || bad "dev cannot get pods/web" 1
+ok "dev can get pods/web"
 
-eventually can list pods --as=dev || bad "dev không list được pods" 2
-ok "dev list được pods"
+eventually can list pods --as=dev || bad "dev cannot list pods" 2
+ok "dev can list pods"
 
-eventually qa_web || bad "qa không list được pod web kể cả với --field-selector metadata.name=web" 3
-ok "qa list được pod web khi lọc --field-selector metadata.name=web"
+eventually qa_web || bad "qa cannot list pod web even with --field-selector metadata.name=web" 3
+ok "qa lists pod web with --field-selector metadata.name=web"
 
 if can list pods --as=qa; then
-    bad "qa list được mọi pod: Role của qa không giới hạn resourceNames" 3
+    bad "qa can list every pod: the Role of qa does not limit resourceNames" 3
 fi
-ok "qa không list được pod nếu không lọc theo tên"
+ok "qa cannot list pods without filtering by name"
 
 printf 'checks=%d\n' "$checks"
 exit 0

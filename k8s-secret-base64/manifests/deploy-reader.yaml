@@ -1,0 +1,29 @@
+# Deployment created by deployer: same container as secret-reader, loads key
+# password of Secret db-pass as an environment variable and prints it to its log.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deploy-reader
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: deploy-reader
+  template:
+    metadata:
+      labels:
+        app: deploy-reader
+    spec:
+      containers:
+        - name: app
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - echo DB_PASS=$DB_PASS; exec sleep 3600
+          env:
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: db-pass
+                  key: password

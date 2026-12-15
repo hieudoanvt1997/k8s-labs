@@ -24,22 +24,40 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 
 ```bash
 kubectl create secret generic db-pass --from-literal=password=s3cr3t-db
+kubectl wait -n kube-system --for=condition=Ready pod/etcd-lab-control-plane --timeout=120s
 kubectl get secret db-pass -o jsonpath='{.data.password}'; echo
-kubectl get secret db-pass -o jsonpath='{.data.password}' | base64 -d; echo; echo -n s3cr3t-db | base64
+kubectl get secret db-pass -o jsonpath='{.data.password}' | base64 -d; echo
+echo -n s3cr3t-db | base64
+
 ```
 
 ### 2. etcd giữ byte gốc khi chưa bật encryption at rest
 
 ```bash
-kubectl wait -n kube-system --for=condition=Ready pod/etcd-lab-control-plane --timeout=120s
-kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt --key=/etc/kubernetes/pki/etcd/healthcheck-client.key get /registry/secrets/ --prefix --keys-only | grep db-pass
-kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt --key=/etc/kubernetes/pki/etcd/healthcheck-client.key get /registry/secrets/$(kubectl config view --minify -o jsonpath='{..namespace}')/db-pass --print-value-only | tr -c '[:print:]' '.' | grep -a -o -E -e '^k8s' -e 'password.{1,4}s3cr3t-db'
+kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt \
+  --key=/etc/kubernetes/pki/etcd/healthcheck-client.key \
+  get /registry/secrets/ --prefix --keys-only | grep db-pass
+
+NS=$(kubectl config view --minify -o jsonpath='{..namespace}')
+kubectl exec -n kube-system etcd-lab-control-plane -- etcdctl \
+  --endpoints=https://127.0.0.1:2379 \
+  --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/healthcheck-client.crt \
+  --key=/etc/kubernetes/pki/etcd/healthcheck-client.key \
+  get "/registry/secrets/$NS/db-pass" --print-value-only \
+  | tr -c '[:print:]' '.' | grep -a -o -E -e '^k8s' -e 'password.{11}'
+
 ```
 
 ### 3. kube-apiserver không có cấu hình encryption
 
 ```bash
-kubectl get pod -n kube-system kube-apiserver-lab-control-plane -o jsonpath='{.spec.containers[0].command}' | tr ',' '\n' | grep -E 'etcd-|encryption'
+kubectl get pod -n kube-system kube-apiserver-lab-control-plane \
+  -o jsonpath='{.spec.containers[0].command}' | tr ',' '\n' | grep -E 'etcd-|encryption'
+
 ```
 
 ### 4. Quyền tạo pod mở đường đọc Secret
@@ -48,15 +66,31 @@ kubectl get pod -n kube-system kube-apiserver-lab-control-plane -o jsonpath='{.s
 kubectl apply -f manifests/role-pod-creator.yaml
 timeout 30 sh -c 'until kubectl auth can-i create pods --as=dev >/dev/null; do sleep 1; done'
 kubectl get secret db-pass --as=dev
+bash validation/check.sh pod
 kubectl apply -f manifests/secret-reader.yaml --as=dev
 kubectl wait --for=condition=Ready pod/secret-reader --timeout=120s
 kubectl logs secret-reader --as=dev
+bash validation/check.sh pod
 ```
 
 ### 5. Volume Secret nằm trên tmpfs
 
 ```bash
 kubectl exec secret-reader -- mount | grep /etc/db | cut -d' ' -f1-5
+```
+
+### 6. Quyền tạo Deployment cũng mở đường đọc Secret
+
+```bash
+bash validation/check.sh deployment
+kubectl apply -f manifests/role-deployer.yaml
+timeout 30 sh -c 'until kubectl auth can-i create deployments.apps --as=deployer \
+  >/dev/null; do sleep 1; done'
+
+kubectl apply -f manifests/deploy-reader.yaml --as=deployer
+kubectl wait --for=condition=Available deploy/deploy-reader --timeout=120s
+kubectl logs deploy/deploy-reader --as=deployer
+bash validation/check.sh deployment
 ```
 
 ## Kiểm tra

@@ -1,6 +1,7 @@
-# Negative: bộ đếm ghi vào /tmp của container thay vì emptyDir. Mỗi lần kubelet
-# chạy lại container là một filesystem mới, lần nào cũng là "run 1" và thoát
-# mã 1, pod không bao giờ Ready. validation phải trả exit 1.
+# Negative: the counter is written to /tmp of the container instead of the
+# emptyDir. Every restart of the container by kubelet starts a fresh
+# filesystem, so every run is "run 1" and exits with code 1; the pod never
+# becomes Ready. The validation must exit 1.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8,29 +9,43 @@ metadata:
 spec:
   replicas: 1
   selector:
-    matchLabels: { app: api }
+    matchLabels:
+      app: api
   template:
     metadata:
-      labels: { app: api }
+      labels:
+        app: api
     spec:
       terminationGracePeriodSeconds: 1
       containers:
         - name: app
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
-            - { name: MAX_FAIL, value: "3" }
+            - name: MAX_FAIL
+              value: "3"
           command:
             - sh
             - -c
             - |
-              n=$(( $(cat /tmp/n 2>/dev/null || echo 0) + 1 )); echo "$n" > /tmp/n
-              if [ "$n" -gt "$MAX_FAIL" ]; then echo "run $n: ready to serve requests"; exec sleep 3600; fi
-              if [ "$n" -eq 1 ]; then echo "run 1: root cause: timed out waiting for db:5432"
-              else echo "run $n: migration 0042 is locked"; fi
+              n=$(( $(cat /tmp/n 2>/dev/null || echo 0) + 1 ))
+              echo "$n" > /tmp/n
+              if [ "$n" -gt "$MAX_FAIL" ]; then
+                echo "run $n: ready to serve requests"
+                exec sleep 3600
+              fi
+              if [ "$n" -eq 1 ]; then
+                echo "run 1: root cause: timed out waiting for db:5432"
+              else
+                echo "run $n: migration 0042 is locked"
+              fi
               exit 1
           volumeMounts:
-            - { name: data, mountPath: /data }
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
       volumes:
         - name: data
           emptyDir: {}

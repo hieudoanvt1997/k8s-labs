@@ -1,13 +1,16 @@
-# Negative: dev chỉ có get, như lúc đầu bài; qa đúng như bài.
-# validation phải trả exit 2.
+# Negative: dev only has get, as at the start of the lab; qa is as in the lab.
+# The validation script must exit 2.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: pod-reader
 rules:
-  - apiGroups: [""]
-    resources: [pods]
-    verbs: [get]
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -27,10 +30,15 @@ kind: Role
 metadata:
   name: web-pod-only
 rules:
-  - apiGroups: [""]
-    resources: [pods]
-    verbs: [get, list]
-    resourceNames: [web]
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+    resourceNames:
+      - web
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

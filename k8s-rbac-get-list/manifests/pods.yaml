@@ -1,24 +1,31 @@
-# Hai pod để có thứ mà liệt kê. Bài chỉ đọc tên pod, không cần pod chạy xong.
+# Two pods so there is something to list. The lab only reads pod names,
+# so it does not wait for the pods to run.
 apiVersion: v1
 kind: Pod
 metadata:
   name: web
-  labels: {app: web}
+  labels:
+    app: web
 spec:
   containers:
     - name: web
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 10m, memory: 16Mi }
+        requests:
+          cpu: 10m
+          memory: 16Mi
 ---
 apiVersion: v1
 kind: Pod
 metadata:
   name: api
-  labels: {app: api}
+  labels:
+    app: api
 spec:
   containers:
     - name: api
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 10m, memory: 16Mi }
+        requests:
+          cpu: 10m
+          memory: 16Mi

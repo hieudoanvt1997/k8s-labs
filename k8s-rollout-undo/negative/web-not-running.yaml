@@ -1,5 +1,5 @@
-# Negative: container thoát ngay, pod không bao giờ Ready, rollout không xong.
-# validation phải trả exit 1.
+# Negative: the container exits at once, pods never become Ready, the rollout
+# never finishes. Validation must exit 1.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,15 +17,22 @@ spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          command: ["sh", "-c", "exit 1"]
-          # Không có probe thì ngay sau mỗi lần khởi động lại kubelet có thể báo
-          # Ready trong chốc lát; hai pod cùng lúc như vậy làm phép kiểm tưởng
-          # rollout đã xong. Probe luôn hỏng giữ pod ở trạng thái chưa Ready.
+          command:
+            - sh
+            - -c
+            - exit 1
+          # Without a probe, kubelet may report the pod Ready for a moment right
+          # after each restart; two pods like that at once make the check think
+          # the rollout finished. A probe that always fails keeps the pod not Ready.
           readinessProbe:
-            exec: { command: ["false"] }
+            exec:
+              command:
+                - "false"
             periodSeconds: 2
           env:
             - name: APP_VERSION
               value: v1
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi

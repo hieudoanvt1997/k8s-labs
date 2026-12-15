@@ -1,0 +1,30 @@
+# Exercise solution: user support reads ConfigMap app-config and nothing else.
+# get serves "kubectl get configmap app-config"; list serves
+# "kubectl get configmaps --field-selector metadata.name=app-config".
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: app-config-reader
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    verbs:
+      - get
+      - list
+    resourceNames:
+      - app-config
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: app-config-reader
+subjects:
+  - kind: User
+    name: support
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: app-config-reader
+  apiGroup: rbac.authorization.k8s.io

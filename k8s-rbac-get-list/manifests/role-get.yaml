@@ -1,12 +1,15 @@
-# Người dùng dev chỉ được get pod: đủ để đọc một pod có tên, chưa đủ để liệt kê.
+# User dev may only get pods: enough to read one pod by name, not to list them.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: pod-reader
 rules:
-  - apiGroups: [""]
-    resources: [pods]
-    verbs: [get]
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

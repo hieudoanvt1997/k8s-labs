@@ -20,34 +20,42 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 
 ## Các bước
 
-### 1. Role chỉ có get, kubectl get pods bị từ chối
+### 1. auth can-i --list cho biết Role thật sự cấp gì
 
 ```bash
 kubectl apply -f manifests/pods.yaml
+kubectl apply -f manifests/configmaps.yaml
 kubectl apply -f manifests/role-get.yaml
-timeout 30 sh -c 'until kubectl auth can-i get pods/web --as=dev >/dev/null; do sleep 1; done'
+for i in $(seq 30); do kubectl auth can-i get pods/web --as=dev >/dev/null && break; sleep 1; done
+kubectl auth can-i --list --as=dev | grep -E '^Resources|^pods'
+```
+
+### 2. Role chỉ có get, kubectl get pods bị từ chối
+
+```bash
 kubectl get pod web --as=dev -o name
 kubectl get pods --as=dev
 ```
 
-### 2. Đường dẫn của request quyết định verb
+### 3. Đường dẫn của request quyết định verb
 
 ```bash
-{ kubectl get pod web --as=dev -v=6; kubectl get pods --as=dev -v=6; } 2>&1 | sed -nE 's#.*verb="([A-Z]+)" url="https://[^/"]+([^"]*)" status="([0-9]+)[^"]*".*#\1 \2 \3#p; s#^.*\] (GET|POST|PUT|PATCH|DELETE) https://[^/ ]+([^ ]*) ([0-9]{3}) .*$#\1 \2 \3#p' | grep 'namespaces/'
-```
+{ kubectl get pod web --as=dev -v=6; kubectl get pods --as=dev -v=6; } 2>&1 \
+  | sed -nE \
+    -e 's#.*verb="([A-Z]+)" url="https://[^/"]+([^"]*)" status="([0-9]+)[^"]*".*#\1 \2 \3#p' \
+    -e 's#^.*\] (GET|POST|PUT|PATCH|DELETE) https://[^/ ]+([^ ]*) ([0-9]{3}) .*$#\1 \2 \3#p' \
+  | grep 'namespaces/'
 
-### 3. auth can-i --list cho biết Role thật sự cấp gì
-
-```bash
-kubectl auth can-i --list --as=dev | grep -E '^Resources|^pods'
 ```
 
 ### 4. Thêm verb list là liệt kê được
 
 ```bash
+bash validation/check.sh dev
 kubectl apply -f manifests/role-get-list.yaml
-timeout 30 sh -c 'until kubectl auth can-i list pods --as=dev >/dev/null; do sleep 1; done'
+for i in $(seq 30); do kubectl auth can-i list pods --as=dev >/dev/null && break; sleep 1; done
 kubectl get pods --as=dev -o name
+bash validation/check.sh dev
 ```
 
 ### 5. List lộ nội dung Secret dù get bị chặn
@@ -55,19 +63,33 @@ kubectl get pods --as=dev -o name
 ```bash
 kubectl create secret generic db-pass --from-literal=password=s3cr3t
 kubectl apply -f manifests/role-list-secret.yaml
-timeout 30 sh -c 'until kubectl auth can-i list secrets --as=dev >/dev/null; do sleep 1; done'
+for i in $(seq 30); do kubectl auth can-i list secrets --as=dev >/dev/null && break; sleep 1; done
 kubectl get secret db-pass --as=dev
-kubectl get secrets --as=dev -o jsonpath='{.items[?(@.metadata.name=="db-pass")].data.password}' | base64 -d; echo
+kubectl get secrets --as=dev \
+  -o jsonpath='{.items[?(@.metadata.name=="db-pass")].data.password}' | base64 -d; echo
+
 ```
 
 ### 6. resourceNames chỉ khớp request mang tên
 
 ```bash
 kubectl apply -f manifests/role-qa.yaml
-timeout 30 sh -c 'until kubectl auth can-i get pods/web --as=qa >/dev/null; do sleep 1; done'
-kubectl get pod web --as=qa -o name
+for i in $(seq 30); do kubectl auth can-i get pods/web --as=qa >/dev/null && break; sleep 1; done
 kubectl get pods --as=qa
 kubectl get pods --as=qa --field-selector metadata.name=web -o name
+```
+
+### 7. Role chỉ cho đọc đúng một ConfigMap
+
+```bash
+bash validation/check.sh app-config
+kubectl apply -f manifests/role-app-config.yaml
+for i in $(seq 30); do
+  kubectl auth can-i get configmaps/app-config --as=support >/dev/null && break; sleep 1
+done
+
+kubectl get configmaps --as=support --field-selector metadata.name=app-config -o name
+bash validation/check.sh app-config
 ```
 
 ## Kiểm tra

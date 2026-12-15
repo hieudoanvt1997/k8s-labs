@@ -1,5 +1,6 @@
-# Bản v1 của Deployment web. Hai bản v1 và v2 chỉ khác biến APP_VERSION trong
-# pod template (và annotation change-cause), nên mỗi bản là một ReplicaSet riêng.
+# Version v1 of Deployment web. v1 and v2 differ only in APP_VERSION in the
+# pod template (and in the change-cause annotation), so each version gets its
+# own ReplicaSet.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,7 +21,10 @@ spec:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           env:
+            # The only field of the pod template that differs between v1 and v2.
             - name: APP_VERSION
               value: v1
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi

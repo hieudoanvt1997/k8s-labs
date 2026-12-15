@@ -1,40 +1,41 @@
 #!/usr/bin/env bash
-# Phép kiểm cho bài k8s-secret-base64.
+# Checks for the k8s-secret-base64 lesson.
 #
-#   0  mọi phép đều đạt
-#   1  Secret db-pass không có, hoặc data.password giải mã base64 không ra s3cr3t-db
-#   2  người dùng dev đọc thẳng được Secret qua API (get hoặc list secrets)
-#   3  người dùng dev không tạo được pod hoặc không đọc được log pod,
-#      tức bài không còn dựng được đường đọc Secret qua pod
-#   9  lỗi công cụ
+#   0  every check passes
+#   1  Secret db-pass is missing, or data.password does not decode from base64 to s3cr3t-db
+#   2  user dev reads the Secret straight from the API (get or list secrets)
+#   3  user dev cannot create pods or cannot read pod logs,
+#      so the lesson can no longer build the path that reads the Secret through a pod
+#   9  tool error
 #
-# Phép kiểm quyền hỏi API server bằng impersonation (--as): RBAC authorizer trả
-# lời đúng như khi chính dev gửi request.
+# Permission checks ask the API server with impersonation (--as): the RBAC
+# authorizer answers exactly as it would for a request sent by dev.
 #
-# Dùng: secret-base64.sh <namespace> [wait_seconds]
+# Usage: secret-base64.sh <namespace> [wait_seconds]
 set -uo pipefail
 
-if [[ $# -lt 1 ]]; then printf '  LỖI   thiếu tham số namespace\n' >&2; exit 9; fi
+if [[ $# -lt 1 ]]; then printf '  FAIL  missing namespace argument\n' >&2; exit 9; fi
 NS=$1
 checks=0
 ok()  { checks=$((checks+1)); printf '  ok    %s\n' "$1"; }
-bad() { printf '  LỖI   %s\n' "$1" >&2; exit "$2"; }
+bad() { printf '  FAIL  %s\n' "$1" >&2; exit "$2"; }
 
-command -v kubectl >/dev/null || bad "không có kubectl trong PATH" 9
-command -v base64 >/dev/null || bad "không có base64 trong PATH" 9
-kubectl cluster-info --request-timeout=10s >/dev/null 2>&1 || bad "không kết nối được cluster" 9
+command -v kubectl >/dev/null || bad "kubectl not found in PATH" 9
+command -v base64 >/dev/null || bad "base64 not found in PATH" 9
+kubectl cluster-info --request-timeout=10s >/dev/null 2>&1 || bad "cannot reach the cluster" 9
 
-# `auth can-i` thoát 0 khi yes, 1 khi no; mã khác là lỗi công cụ.
+# `auth can-i` exits 0 for yes, 1 for no; any other code is a tool error.
 can() {
     local out rc
     out=$(kubectl -n "$NS" auth can-i "$@" 2>&1); rc=$?
-    if (( rc > 1 )); then bad "auth can-i $* lỗi: $out" 9; fi
+    if (( rc > 1 )); then bad "auth can-i $* failed: $out" 9; fi
     return "$rc"
 }
 
-# RBAC authorizer đọc Role/RoleBinding qua informer: vừa apply xong có thể trễ
-# một nhịp. Phép "phải được phép" thử lại tới hạn chờ; phép "phải bị từ chối"
-# chạy sau, lúc cache đã có Role (cùng một Role với các phép trước).
+# The RBAC authorizer reads Role/RoleBinding through an informer: right after an
+# apply it may lag one beat. Checks that must be allowed retry until the wait
+# limit; checks that must be denied run afterwards, once the cache holds the Role
+# (the same Role as the earlier checks).
 WAIT=${2:-20}; (( WAIT > 20 )) && WAIT=20
 eventually() {
     local deadline=$((SECONDS + WAIT))
@@ -46,24 +47,24 @@ eventually() {
 }
 
 b64=$(kubectl -n "$NS" get secret db-pass -o jsonpath='{.data.password}' 2>/dev/null) \
-    || bad "không đọc được Secret db-pass" 1
-[[ -n "$b64" ]] || bad "Secret db-pass không có khoá password" 1
-val=$(printf '%s' "$b64" | base64 -d 2>/dev/null) || bad "data.password không phải base64 hợp lệ" 1
-[[ "$val" == "s3cr3t-db" ]] || bad "data.password giải mã ra '$val', không phải s3cr3t-db" 1
-ok "data.password của db-pass giải mã base64 ra s3cr3t-db, không cần khoá"
+    || bad "cannot read Secret db-pass" 1
+[[ -n "$b64" ]] || bad "Secret db-pass has no key password" 1
+val=$(printf '%s' "$b64" | base64 -d 2>/dev/null) || bad "data.password is not valid base64" 1
+[[ "$val" == "s3cr3t-db" ]] || bad "data.password decodes to '$val', not s3cr3t-db" 1
+ok "data.password of db-pass decodes from base64 to s3cr3t-db, no key needed"
 
-eventually can create pods --as=dev || bad "dev không tạo được pod" 3
-ok "dev tạo được pod"
-eventually can get pods/log --as=dev || bad "dev không đọc được log pod" 3
-ok "dev đọc được log pod"
+eventually can create pods --as=dev || bad "dev cannot create pods" 3
+ok "dev can create pods"
+eventually can get pods/log --as=dev || bad "dev cannot read pod logs" 3
+ok "dev can read pod logs"
 
 if can get secrets/db-pass --as=dev; then
-    bad "dev get được Secret db-pass qua API: Role của dev có quyền trên secrets" 2
+    bad "dev can get Secret db-pass from the API: dev's Role has a rule on secrets" 2
 fi
 if can list secrets --as=dev; then
-    bad "dev list được secrets qua API: Role của dev có quyền trên secrets" 2
+    bad "dev can list secrets from the API: dev's Role has a rule on secrets" 2
 fi
-ok "dev không get và không list được secrets qua API"
+ok "dev can neither get nor list secrets from the API"
 
 printf 'checks=%d\n' "$checks"
 exit 0

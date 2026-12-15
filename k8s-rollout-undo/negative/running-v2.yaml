@@ -1,5 +1,5 @@
-# Negative: Deployment chạy ổn nhưng đang ở bản v2, chưa quay về v1.
-# validation phải trả exit 2.
+# Negative: the Deployment runs fine but is on v2, not back on v1.
+# Validation must exit 2.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -23,4 +23,6 @@ spec:
             - name: APP_VERSION
               value: v2
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi

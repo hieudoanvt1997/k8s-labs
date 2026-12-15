@@ -1,12 +1,16 @@
-# Sửa: thêm verb list vào cùng Role, RoleBinding giữ nguyên.
+# Fix: the same Role with verb list added; the RoleBinding stays the same.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: pod-reader
 rules:
-  - apiGroups: [""]
-    resources: [pods]
-    verbs: [get, list]
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

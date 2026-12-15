@@ -1,13 +1,18 @@
-# Người dùng qa được get và list, nhưng chỉ với pod tên web.
+# User qa may get and list pods, but only the pod named web.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: web-pod-only
 rules:
-  - apiGroups: [""]
-    resources: [pods]
-    verbs: [get, list]
-    resourceNames: [web]
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+    resourceNames:
+      - web
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

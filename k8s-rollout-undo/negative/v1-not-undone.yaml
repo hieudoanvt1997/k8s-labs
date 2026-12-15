@@ -1,6 +1,6 @@
-# Negative: Deployment chạy bản v1, nhưng là lần tạo đầu tiên: ReplicaSet đang
-# chạy chưa từng được dùng lại sau một lần undo, nên không có annotation
-# revision-history. validation phải trả exit 3.
+# Negative: the Deployment runs v1, but from its first creation: the running
+# ReplicaSet was never reused by an undo, so it has no revision-history
+# annotation. Validation must exit 3.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,4 +24,6 @@ spec:
             - name: APP_VERSION
               value: v1
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi

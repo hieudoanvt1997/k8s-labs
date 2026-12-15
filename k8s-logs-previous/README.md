@@ -24,9 +24,18 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 
 ```bash
 kubectl apply -f manifests/api.yaml
-for i in $(seq 240); do [ "$(kubectl get pods -l app=api -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}')" = 3 ] && exit 0; sleep 1; done; exit 1
+for i in $(seq 240); do
+  n=$(kubectl get pods -l app=api \
+    -o jsonpath='{.items[0].status.containerStatuses[0].restartCount}')
+  [ "$n" = 3 ] && break; sleep 1
+done; [ "$n" = 3 ]
+
 kubectl wait --for=condition=Ready pod -l app=api --timeout=60s
-kubectl get pods -l app=api -o custom-columns=RESTARTS:.status.containerStatuses[0].restartCount,READY:.status.containerStatuses[0].ready,LAST_EXIT:.status.containerStatuses[0].lastState.terminated.exitCode
+kubectl get pods -l app=api -o custom-columns=\
+RESTARTS:.status.containerStatuses[0].restartCount,\
+READY:.status.containerStatuses[0].ready,\
+LAST_EXIT:.status.containerStatuses[0].lastState.terminated.exitCode
+
 ```
 
 ### 2. kubectl logs đọc lần chạy đang chạy
@@ -45,22 +54,50 @@ kubectl logs deploy/api --previous
 
 ```bash
 for i in $(seq 150); do [ "$(kubectl get --raw "/api/v1/nodes/$(kubectl get pods -l app=api -o jsonpath='{.items[0].spec.nodeName}')/proxy/logs/pods/$(kubectl get pods -l app=api -o jsonpath='{.items[0].metadata.namespace}_{.items[0].metadata.name}_{.items[0].metadata.uid}')/app/" | grep -c '\.log</a>')" = 2 ] && exit 0; sleep 1; done; exit 1
-kubectl get --raw "/api/v1/nodes/$(kubectl get pods -l app=api -o jsonpath='{.items[0].spec.nodeName}')/proxy/logs/pods/$(kubectl get pods -l app=api -o jsonpath='{.items[0].metadata.namespace}_{.items[0].metadata.name}_{.items[0].metadata.uid}')/app/" | sed -n 's/.*>\(.*\)<\/a>/\1/p'
+pod=$(kubectl get pods -l app=api -o jsonpath='{.items[0].metadata.name}')
+node=$(kubectl get pod $pod -o jsonpath='{.spec.nodeName}')
+dir=$(kubectl get pod $pod -o jsonpath='{.metadata.namespace}_{.metadata.name}_{.metadata.uid}')
+kubectl get --raw "/api/v1/nodes/$node/proxy/logs/pods/$dir/app/" \
+  | sed -n 's/.*>\(.*\)<\/a>/\1/p'
+
 ```
 
 ### 5. Một lần chạy cũng có trần dung lượng log
 
 ```bash
-kubectl get --raw "/api/v1/nodes/$(kubectl get pods -l app=api -o jsonpath='{.items[0].spec.nodeName}')/proxy/configz" | grep -o '"containerLog[A-Za-z]*":[^,}]*'
+node=$(kubectl get pods -l app=api -o jsonpath='{.items[0].spec.nodeName}')
+kubectl get --raw "/api/v1/nodes/$node/proxy/configz" \
+  | grep -o '"containerLog[A-Za-z]*":[^,}]*'
+
 ```
 
-### 6. Pod mới bắt đầu không có lần chạy trước
+### 6. Script tự kiểm với ba lần hỏng
+
+```bash
+bash validation/check.sh 3
+```
+
+### 7. Pod mới bắt đầu không có lần chạy trước
 
 ```bash
 kubectl set env deploy/api MAX_FAIL=0
 kubectl rollout status deploy/api --timeout=120s
-for i in $(seq 60); do [ "$(kubectl get pods -l app=api -o name | wc -l)" = 1 ] && exit 0; sleep 1; done; exit 1
+for i in $(seq 60); do
+  n=$(kubectl get pods -l app=api -o name | wc -l)
+  [ "$n" = 1 ] && break; sleep 1
+done; [ "$n" = 1 ]
+
 kubectl logs deploy/api; kubectl logs deploy/api --previous
+bash validation/check.sh 0
+```
+
+### 8. Tự làm: app hỏng hai lần
+
+```bash
+bash validation/check.sh 2
+kubectl set env deploy/api MAX_FAIL=2
+kubectl rollout status deploy/api --timeout=180s
+bash validation/check.sh 2
 ```
 
 ## Kiểm tra
