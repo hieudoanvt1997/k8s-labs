@@ -111,7 +111,7 @@ kubectl wait --for=condition=Failed job/import --timeout=180s
 bash validation/check.sh import
 kubectl delete job import
 sed 's/restartPolicy: OnFailure/restartPolicy: Never/' manifests/job-import.yaml \
-  | kubectl apply -f /dev/stdin
+  | kubectl apply -f -
 
 kubectl wait --for=condition=Failed job/import --timeout=180s
 bash validation/check.sh import
