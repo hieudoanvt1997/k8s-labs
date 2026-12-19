@@ -1,29 +1,49 @@
-# Negative: pod "lẻ loi" lại thuộc một ReplicaSet. validation phải trả exit 2 —
-# bài mất đúng tình huống nó cần, trong khi hai Deployment vẫn Ready đầy đủ.
+# Negative: pod stray is missing, so the lab loses the orphan case it needs,
+# while both Deployments are still fully Ready. validation must exit 2.
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: web-a, labels: { app: web } }
+metadata:
+  name: web-a
+  labels:
+    app: web
 spec:
   replicas: 2
-  selector: { matchLabels: { app: web } }
+  selector:
+    matchLabels:
+      app: web
   template:
-    metadata: { labels: { app: web } }
+    metadata:
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: web-b, labels: { app: web } }
+metadata:
+  name: web-b
+  labels:
+    app: web
 spec:
   replicas: 3
-  selector: { matchLabels: { app: web } }
+  selector:
+    matchLabels:
+      app: web
   template:
-    metadata: { labels: { app: web } }
+    metadata:
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
-          resources: { requests: { cpu: 10m, memory: 16Mi } }
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

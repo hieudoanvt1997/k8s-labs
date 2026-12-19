@@ -1,18 +1,20 @@
-# Cố tình KHÔNG khai resources. Đây là thứ 90% manifest ngoài đời trông như
-# vậy — và trong namespace không có LimitRange, những pod này là lý do cluster
-# hết chỗ mà không ai biết đã tiêu vào đâu.
+# Deliberately declares NO resources, like most manifests in the wild. In a
+# namespace without a LimitRange these pods count as 0 CPU and 0 memory.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
-  labels: { app: web }
+  labels:
+    app: web
 spec:
   replicas: 2
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: nginx

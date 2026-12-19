@@ -14,8 +14,9 @@ spec:
       labels:
         app: web
     spec:
-      # Không pod nào trong bài này gọi API server. Token mặc định được gắn vào
-      # mọi pod là thứ kẻ tấn công tìm đầu tiên sau khi thoát ra được container.
+      # No pod in this lab calls the API server. The token mounted into every
+      # pod by default is the first thing an attacker looks for after getting
+      # into a container.
       automountServiceAccountToken: false
       securityContext:
         seccompProfile:
@@ -29,21 +30,36 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
-              # Bỏ hết rồi thêm lại đúng bốn quyền nginx thật sự cần:
-              # ba quyền đầu để master hạ quyền worker xuống user nginx,
-              # quyền cuối để bind cổng 80 (<1024).
-              drop: ["ALL"]
-              add: ["CHOWN", "SETGID", "SETUID", "NET_BIND_SERVICE"]
-          # readOnlyRootFilesystem chặn mọi ghi, nên ba chỗ nginx thật sự cần
-          # ghi phải được cấp riêng — đây là phần người ta hay bỏ cuộc.
+              # Drop everything, then add back the four capabilities nginx needs:
+              # the first three let the master process switch workers to the
+              # nginx user, the last one binds port 80 (below 1024).
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - SETGID
+                - SETUID
+                - NET_BIND_SERVICE
+          # readOnlyRootFilesystem blocks every write, so the three places nginx
+          # really writes to get their own volumes.
           volumeMounts:
-            - { name: cache, mountPath: /var/cache/nginx }
-            - { name: run,   mountPath: /var/run }
-            - { name: tmp,   mountPath: /tmp }
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: run
+              mountPath: /var/run
+            - name: tmp
+              mountPath: /tmp
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
       volumes:
-        - { name: cache, emptyDir: {} }
-        - { name: run,   emptyDir: {} }
-        - { name: tmp,   emptyDir: {} }
+        - name: cache
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

@@ -1,7 +1,7 @@
-# Service KHÔNG nhắc tên pod nào. Nó chỉ khai một nhãn cần tìm.
+# The Service names no pod. It only declares the label its pods must carry.
 #
-# Đó là điểm của cả bài: danh sách IP đích không nằm trong file này, và không
-# do người viết file này duy trì.
+# The list of target IPs is not in this file, and whoever edits this file does
+# not maintain it: the EndpointSlice controller does.
 apiVersion: v1
 kind: Service
 metadata:

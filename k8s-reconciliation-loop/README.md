@@ -24,45 +24,56 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 
 ```bash
 kubectl apply -f manifests/web.yaml
-kubectl wait --for=jsonpath='{.status.readyReplicas}'=3 deploy/web --timeout=120s
+kubectl rollout status deployment/web --timeout=120s
 kubectl get pods -l app=web
+kubectl get pod,rs -l app=web -o custom-columns=\
+NAME:.metadata.name,OWNER-KIND:.metadata.ownerReferences[0].kind,\
+OWNER-NAME:.metadata.ownerReferences[0].name
+bash validation/check.sh start
 ```
 
 ### 2. Xoá pod
 
 ```bash
 kubectl delete pod -l app=web
-kubectl wait --for=jsonpath='{.status.readyReplicas}'=3 deploy/web --timeout=120s
+bash validation/check.sh start
 kubectl get pods -l app=web
 ```
 
-### 3. Deployment → ReplicaSet → pod
-
-```bash
-kubectl get deploy,rs,pod -l app=web
-kubectl get pod,rs -l app=web -o custom-columns=NAME:.metadata.name,OWNER-KIND:.metadata.ownerReferences[0].kind,OWNER-NAME:.metadata.ownerReferences[0].name
-```
-
-### 4. Đổi số lượng mong muốn
+### 3. Đổi số lượng mong muốn
 
 ```bash
 kubectl scale deploy/web --replicas=5
-kubectl wait --for=jsonpath='{.status.readyReplicas}'=5 deploy/web --timeout=120s
-kubectl get rs -l app=web -o custom-columns=RS:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas,READY:.status.readyReplicas,OBSERVED-GEN:.status.observedGeneration
+bash validation/check.sh scaled
+kubectl get rs -l app=web -o custom-columns=\
+RS:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas,READY:.status.readyReplicas
 ```
 
-### 5. Đổi pod template
+### 4. Đổi pod template
 
 ```bash
 kubectl set env deployment/web DEMO=v2
 kubectl rollout status deploy/web --timeout=120s
-kubectl get rs -l app=web -o custom-columns=RS:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas
+kubectl get rs -l app=web \
+  -o custom-columns=RS:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas
 ```
 
-### 6. Controller tự kể lại
+### 5. Controller tự kể lại
 
 ```bash
-kubectl get events --field-selector reason=ScalingReplicaSet -o custom-columns=REASON:.reason,MESSAGE:.message
+kubectl get events --field-selector reason=ScalingReplicaSet \
+  -o custom-columns=REASON:.reason,MESSAGE:.message
+bash validation/check.sh updated
+```
+
+### 6. Quay về template trước
+
+```bash
+kubectl rollout undo deployment/web
+kubectl rollout status deployment/web --timeout=120s
+bash validation/check.sh undone
+kubectl get rs -l app=web \
+  -o custom-columns=RS:.metadata.name,DESIRED:.spec.replicas,CURRENT:.status.replicas
 ```
 
 ## Kiểm tra

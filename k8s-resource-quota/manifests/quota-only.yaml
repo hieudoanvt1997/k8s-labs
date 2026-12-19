@@ -1,6 +1,5 @@
-# CHỈ ResourceQuota, cố ý chưa có LimitRange. Đây là trạng thái mà rất nhiều
-# cluster đang ở: ai đó đọc được lời khuyên "nhớ đặt quota cho namespace",
-# làm đúng một nửa, rồi cả đội không deploy được nữa.
+# ONLY a ResourceQuota, deliberately without a LimitRange. This is half of the
+# job: from now on every new pod must declare requests and limits.
 apiVersion: v1
 kind: ResourceQuota
 metadata:

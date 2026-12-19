@@ -24,41 +24,46 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 
 ```bash
 kubectl apply -f manifests/web-no-resources.yaml
-kubectl get pods -l app=web -o custom-columns=POD:.metadata.name,CPU-REQ:.spec.containers[0].resources.requests.cpu,MEM-REQ:.spec.containers[0].resources.requests.memory
+kubectl rollout status deployment/web --timeout=120s
+kubectl get pods -l app=web -o custom-columns=\
+POD:.metadata.name,CPU-REQ:.spec.containers[0].resources.requests.cpu,\
+MEM-REQ:.spec.containers[0].resources.requests.memory
+
+bash validation/check.sh ceiling
 ```
 
-### 2. Đặt quota — và mọi deploy dừng lại
+### 2. Đặt quota, pod mới bị từ chối
 
 ```bash
 kubectl apply -f manifests/quota-only.yaml
 kubectl apply -f manifests/pod-no-resources.yaml
+kubectl get pods -l app=web
 ```
 
-### 3. Nửa còn lại
+### 3. Thêm LimitRange
 
 ```bash
 kubectl apply -f manifests/limitrange.yaml
 kubectl apply -f manifests/pod-no-resources.yaml
-kubectl get pods -o custom-columns=POD:.metadata.name,CPU-REQ:.spec.containers[0].resources.requests.cpu,CPU-LIM:.spec.containers[0].resources.limits.cpu
+kubectl get pods -o custom-columns=\
+POD:.metadata.name,CPU-REQ:.spec.containers[0].resources.requests.cpu,\
+CPU-LIM:.spec.containers[0].resources.limits.cpu
+
+bash validation/check.sh ceiling
 ```
 
-### 4. `200m` thật ra là gì
-
-```bash
-kubectl wait --for=condition=Ready pod/solo --timeout=120s
-kubectl exec solo -- sh -c 'cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us /sys/fs/cgroup/cpu/cpu.cfs_period_us /sys/fs/cgroup/memory/memory.limit_in_bytes'
-```
-
-### 5. Trần và phần đã tiêu
+### 4. Xin quá trần
 
 ```bash
 kubectl describe resourcequota team-quota
+kubectl apply -f violations/greedy-pod.yaml
 ```
 
-### 6. Xin quá trần
+### 5. Tạo lại pod cũ
 
 ```bash
-kubectl apply -f violations/greedy-pod.yaml
+kubectl rollout restart deployment web
+bash validation/check.sh web
 ```
 
 ## Kiểm tra

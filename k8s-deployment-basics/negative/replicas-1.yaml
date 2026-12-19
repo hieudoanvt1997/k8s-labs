@@ -1,6 +1,6 @@
-# Negative case 'wrong-replica-count' — validation phải trả exit 1.
-# Bài dạy ba replica; manifest này chỉ có một. Nếu validation vẫn pass thì
-# phép kiểm số replica không gác được gì.
+# Negative case 'wrong-replica-count': validation must exit 1.
+# The lesson teaches three replicas; this manifest has one. If validation
+# still passes, its replica check guards nothing.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -23,5 +23,9 @@ spec:
           ports:
             - containerPort: 80
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

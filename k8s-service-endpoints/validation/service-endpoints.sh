@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Bốn phép kiểm cho bài k8s-service-endpoints.
+# Four checks for the k8s-service-endpoints lesson.
 #
-#   0  bốn phép đều đạt
-#   1  deployment không đạt 3 replica
-#   2  EndpointSlice không khớp IP của pod — bài mất thứ nó định dạy
-#   3  không tìm thấy service/web
-#   9  lỗi công cụ
+#   0  all four checks pass
+#   1  the deployment does not reach 3 Ready replicas
+#   2  the EndpointSlice does not match the pod IPs: the lesson lost what it teaches
+#   3  service/web not found, or it has no ClusterIP
+#   9  tooling error
 #
-# Dùng: service-endpoints.sh <namespace> [wait_seconds]
+# Usage: service-endpoints.sh <namespace> [wait_seconds]
 set -uo pipefail
 
-if [[ $# -lt 1 ]]; then printf '  LỖI   thiếu tham số namespace\n' >&2; exit 9; fi
+if [[ $# -lt 1 ]]; then printf '  ERROR missing namespace argument\n' >&2; exit 9; fi
 NS=$1; WAIT=${2:-90}; checks=0
 ok()  { checks=$((checks+1)); printf '  ok    %s\n' "$1"; }
-bad() { printf '  LỖI   %s\n' "$1" >&2; exit "$2"; }
+bad() { printf '  ERROR %s\n' "$1" >&2; exit "$2"; }
 
-command -v kubectl >/dev/null || bad "không có kubectl trong PATH" 9
+command -v kubectl >/dev/null || bad "kubectl not found in PATH" 9
 kubectl -n "$NS" version --request-timeout=10s >/dev/null 2>&1 \
   || kubectl cluster-info --request-timeout=10s >/dev/null 2>&1 \
-  || bad "không kết nối được cluster" 9
+  || bad "cannot reach the cluster" 9
 
 kubectl -n "$NS" get svc/web >/dev/null 2>&1 \
-  || bad "không tìm thấy service/web trong namespace $NS" 3
-ok "service/web tồn tại"
+  || bad "service/web not found in namespace $NS" 3
+ok "service/web exists"
 
 deadline=$((SECONDS + WAIT)); ready=0
 while (( SECONDS < deadline )); do
@@ -31,20 +31,20 @@ while (( SECONDS < deadline )); do
     [[ "$ready" == "3" ]] && break
     sleep 2
 done
-[[ "$ready" == "3" ]] || bad "chỉ $ready/3 pod Ready sau ${WAIT}s" 1
+[[ "$ready" == "3" ]] || bad "only $ready/3 pods Ready after ${WAIT}s" 1
 ok "status.readyReplicas = 3"
 
-# Service phải có ClusterIP thật. "None" là headless — bài này không dạy loại đó,
-# và nếu cụm mặc định ra headless thì mọi lập luận về địa chỉ bền đều sai.
+# The Service must have a real ClusterIP. "None" means headless: this lesson does
+# not cover that type, and every claim about a stable address would be wrong.
 cip=$(kubectl -n "$NS" get svc/web -o jsonpath='{.spec.clusterIP}' 2>/dev/null)
-[[ -n "$cip" && "$cip" != "None" ]] || bad "service/web không có ClusterIP (='$cip')" 3
-ok "service/web có ClusterIP $cip"
+[[ -n "$cip" && "$cip" != "None" ]] || bad "service/web has no ClusterIP (='$cip')" 3
+ok "service/web has ClusterIP $cip"
 
-# Phép kiểm mấu chốt: tập IP trong EndpointSlice phải TRÙNG KHỚP tập IP của pod.
+# The key check: the set of IPs in the EndpointSlice must EQUAL the set of pod IPs.
 #
-# Kiểm bằng so tập hợp chứ không đếm số lượng. Đếm đúng 3 mà lệch IP thì bài
-# vẫn "xanh" trong khi thứ nó định chứng minh — danh sách được giữ đúng tự
-# động — lại sai.
+# Compare sets, not counts. Three addresses with the wrong IPs would still pass a
+# count, while the thing the lesson proves (the list is kept right automatically)
+# would be false.
 deadline=$((SECONDS + WAIT))
 while (( SECONDS < deadline )); do
     pod_ips=$(kubectl -n "$NS" get pods -l app=web \
@@ -55,11 +55,11 @@ while (( SECONDS < deadline )); do
     sleep 2
 done
 if [[ -z "$pod_ips" || "$pod_ips" != "$ep_ips" ]]; then
-    printf '  pod : %s\n' "$(tr '\n' ' ' <<<"$pod_ips")" >&2
+    printf '  pod  : %s\n' "$(tr '\n' ' ' <<<"$pod_ips")" >&2
     printf '  slice: %s\n' "$(tr '\n' ' ' <<<"$ep_ips")" >&2
-    bad "EndpointSlice không khớp IP của pod" 2
+    bad "EndpointSlice does not match the pod IPs" 2
 fi
-ok "EndpointSlice khớp đúng $(wc -l <<<"$pod_ips" | tr -d ' ') IP của pod"
+ok "EndpointSlice matches all $(wc -l <<<"$pod_ips" | tr -d ' ') pod IPs"
 
 printf 'checks=%d\n' "$checks"
 exit 0

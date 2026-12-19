@@ -1,11 +1,12 @@
-# Một pod trần, không khai tài nguyên. Chính manifest này được apply hai lần
-# trong bài: lần đầu bị từ chối, lần sau thành công — chỉ khác nhau ở chỗ
-# giữa hai lần đó namespace có thêm LimitRange.
+# A bare pod that declares no resources. The lab applies this same file twice:
+# first it is rejected, then it is accepted. The only difference is that the
+# namespace gained a LimitRange in between.
 apiVersion: v1
 kind: Pod
 metadata:
   name: solo
-  labels: { app: solo }
+  labels:
+    app: solo
 spec:
   containers:
     - name: nginx

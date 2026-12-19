@@ -1,42 +1,56 @@
-# Hai Deployment KHÁC TÊN nhưng CÙNG selector và cùng pod template.
+# Two Deployments with DIFFERENT names but the SAME selector and the same pod template.
 #
-# Đây là tình huống người ta hay sợ, và bài sẽ đo xem nỗi sợ đó có đúng không.
+# People expect them to fight over pods. The lab measures whether they do.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web-a
-  labels: { app: web }
+  labels:
+    app: web
 spec:
   replicas: 2
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web-b
-  labels: { app: web }
+  labels:
+    app: web
 spec:
   replicas: 3
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

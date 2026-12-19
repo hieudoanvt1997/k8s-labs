@@ -38,19 +38,39 @@ kubectl exec deploy/web-default -- grep -E '^Cap(Prm|Eff|Bnd)' /proc/1/status
 
 ```bash
 kubectl exec deploy/web -- grep -E '^Cap(Prm|Eff|Bnd)' /proc/1/status
+bash validation/check.sh hardened
 ```
 
-### 3. Thứ bạn không xin vẫn được đưa
+### 3. Ai cưỡng chế
 
 ```bash
-kubectl exec deploy/web-default -- ls /var/run/secrets/kubernetes.io
-kubectl exec deploy/web -- ls /var/run/secrets/kubernetes.io
-```
-
-### 4. Ai cưỡng chế
-
-```bash
+kubectl get namespace lab -o yaml | grep pod-security
 kubectl apply -f violations/privileged-pod.yaml
+kubectl get pods
+bash validation/check.sh enforced
+```
+
+### 4. Chỉ còn warn thì pod vẫn được tạo
+
+```bash
+kubectl label namespace lab pod-security.kubernetes.io/enforce-
+kubectl apply -f violations/privileged-pod.yaml
+kubectl wait --for=condition=Ready pod/danger --timeout=60s
+```
+
+### 5. Đặt lại nhãn, pod đang chạy vẫn ở đó
+
+```bash
+kubectl label namespace lab pod-security.kubernetes.io/enforce=baseline
+kubectl get pod danger
+bash validation/check.sh enforced
+```
+
+### 6. Dọn pod vi phạm còn sót
+
+```bash
+kubectl delete pod danger
+bash validation/check.sh enforced
 ```
 
 ## Kiểm tra

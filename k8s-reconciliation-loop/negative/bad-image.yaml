@@ -1,19 +1,22 @@
-# Negative 'never-ready' — validation phải trả exit 2.
-# Có Deployment, có ReplicaSet, controller vẫn đang cố. Nhưng digest bịa nên
-# không pod nào Ready. Kiểm rằng validation phân biệt "không có controller"
-# với "có controller mà không làm nổi việc".
+# Negative 'never-ready': validation must exit 2.
+# There is a Deployment and a ReplicaSet, and the controller keeps trying, but
+# the image digest does not exist, so no pod ever becomes Ready. Checks that
+# validation tells "no controller" apart from "a controller that cannot finish".
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
-  labels: { app: web }
+  labels:
+    app: web
 spec:
   replicas: 5
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: nginx

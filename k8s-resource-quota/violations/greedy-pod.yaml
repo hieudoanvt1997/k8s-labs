@@ -1,13 +1,14 @@
-# Pod này phải bị TỪ CHỐI BỞI QUOTA, không phải bởi LimitRange.
+# This pod must be rejected BY THE QUOTA, not by the LimitRange.
 #
-# Thứ tự admission quan trọng: LimitRanger chạy TRƯỚC ResourceQuota. Nếu một
-# container xin 2 CPU thì nó vi phạm 'max: 500m' của LimitRange và bị chặn ở
-# đó, với thông báo nói về giới hạn mỗi container — không phải về trần của
-# namespace. Bài sẽ dạy sai cơ chế.
+# Admission order matters: LimitRanger runs BEFORE ResourceQuota. A container
+# asking for 2 CPU would break 'max: 500m' of the LimitRange and be stopped
+# there, with a message about the per-container limit, not about the ceiling
+# of the namespace. The lab would teach the wrong mechanism.
 #
-# Nên: hai container, mỗi cái 500m — vừa đúng 'max', không vi phạm LimitRange.
-# Tổng 1000m, trong khi quota còn lại 900m (trần 1 CPU trừ 100m web đang dùng).
-# Lúc này ResourceQuota mới là thứ từ chối, và thông báo nói đúng ba con số.
+# So: two containers of 500m each, exactly 'max', no LimitRange violation.
+# Together they ask for 1000m, more than what is left of the 1 CPU ceiling.
+# Now ResourceQuota is the one that rejects, and its message has all three
+# numbers.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -17,10 +18,18 @@ spec:
     - name: hog-a
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 500m, memory: 64Mi }
-        limits:   { cpu: 500m, memory: 128Mi }
+        requests:
+          cpu: 500m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
     - name: hog-b
       image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
       resources:
-        requests: { cpu: 500m, memory: 64Mi }
-        limits:   { cpu: 500m, memory: 128Mi }
+        requests:
+          cpu: 500m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi

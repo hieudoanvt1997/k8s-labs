@@ -1,0 +1,13 @@
+# Same as web-service.yaml, except for a typo in the selector value (wbe, not
+# web). The Service is still created and still gets a ClusterIP, but no pod
+# carries the label, so its EndpointSlice stays empty.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-typo
+spec:
+  selector:
+    app: wbe
+  ports:
+    - port: 80
+      targetPort: 80

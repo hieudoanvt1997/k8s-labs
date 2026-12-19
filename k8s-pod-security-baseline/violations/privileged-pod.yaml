@@ -1,6 +1,7 @@
-# Pod này cố tình vi phạm profile baseline. Nó KHÔNG được tạo ra — API server
-# từ chối ngay lúc nhận yêu cầu. Đó là điểm của cả bài: khuyến nghị bảo mật chỉ
-# có giá trị khi có thứ gì đó cưỡng chế, còn không thì nó là một dòng trong wiki.
+# This pod violates the baseline profile on purpose. It is NOT created: the
+# API server rejects the request as soon as it arrives. That is the point of
+# the lesson: a security recommendation only counts when something enforces
+# it, otherwise it is just a line in a wiki.
 apiVersion: v1
 kind: Pod
 metadata:

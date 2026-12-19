@@ -1,8 +1,9 @@
-# Hỏng ở tầng kubelet: pod ĐƯỢC gán node, nhưng node kéo image không về.
+# Fails at the kubelet: the pod IS placed on a node, but the node cannot pull
+# the image.
 #
-# Cố ý KHÔNG ghim digest ở đây. Đây là tình huống hỏng chứ không phải bằng
-# chứng, và một digest bịa trông như lỗi gõ nhầm; một tag không tồn tại thì
-# đọc ra ngay là image sai.
+# Deliberately not pinned by digest. This is the failure being shown, not
+# evidence: a made-up digest looks like a typo, while a tag that does not
+# exist reads at once as a wrong image.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -23,4 +24,6 @@ spec:
         - name: web
           image: nginx:no-such-tag
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi

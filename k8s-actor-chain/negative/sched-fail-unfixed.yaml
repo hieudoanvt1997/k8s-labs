@@ -1,0 +1,73 @@
+# Negative: web and pull-fail are fixed, but sched-fail still requests
+# 500 CPU, so the scheduler never places its pod. The grader must exit 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sched-fail
+  labels:
+    app: sched-fail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sched-fail
+  template:
+    metadata:
+      labels:
+        app: sched-fail
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: "500"
+              memory: 16Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pull-fail
+  labels:
+    app: pull-fail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pull-fail
+  template:
+    metadata:
+      labels:
+        app: pull-fail
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

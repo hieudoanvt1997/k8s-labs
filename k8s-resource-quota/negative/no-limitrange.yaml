@@ -1,7 +1,7 @@
-# Negative 'missing-limitrange' — validation phải trả exit 2.
-# Có ResourceQuota, không có LimitRange. Deployment tự khai resources nên pod
-# vẫn chạy được — đó chính là cái bẫy: mọi thứ trông ổn, cho tới khi ai đó
-# deploy một manifest không khai gì và bị từ chối mà không hiểu vì sao.
+# Negative case 'missing-limitrange': validation must exit 2.
+# A ResourceQuota without a LimitRange. The Deployment declares its own
+# resources, so its pods still run. That is the trap: everything looks fine
+# until someone deploys a manifest without resources and gets rejected.
 apiVersion: v1
 kind: ResourceQuota
 metadata:
@@ -18,18 +18,25 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
-  labels: { app: web }
+  labels:
+    app: web
 spec:
   replicas: 2
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: nginx
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           resources:
-            requests: { cpu: 50m, memory: 64Mi }
-            limits:   { cpu: 200m, memory: 128Mi }
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

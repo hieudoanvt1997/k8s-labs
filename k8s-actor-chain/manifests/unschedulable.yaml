@@ -1,8 +1,8 @@
-# Hỏng ở tầng scheduler: pod hợp lệ, nhưng không node nào đủ chỗ nên nó
-# KHÔNG BAO GIỜ được gán node. Không kubelet nào từng nhìn thấy pod này.
+# Fails at the scheduler: the pod is valid, but no node has room for it, so it
+# is NEVER placed on a node. No kubelet ever sees this pod.
 #
-# 500 CPU chứ không phải một con số vừa đủ lớn: phải chắc chắn không xếp được
-# trên mọi cụm chạy bài này, kể cả cụm to.
+# 500 CPU rather than a number that is just big enough: it must stay
+# unschedulable on every cluster that runs this lab, even a large one.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -23,4 +23,6 @@ spec:
         - name: web
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           resources:
-            requests: { cpu: "500", memory: 16Mi }
+            requests:
+              cpu: "500"
+              memory: 16Mi

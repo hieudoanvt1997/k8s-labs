@@ -1,3 +1,5 @@
+# Deployment web: three healthy replicas. The lab reads the events they leave
+# behind to name each component that took part.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,11 +18,15 @@ spec:
     spec:
       containers:
         - name: web
-          # Ghim bằng digest, không bằng tag (P4). Phải khớp
-          # spec.environment.images.nginx trong lesson.yaml.
+          # Pinned by digest, not by tag. Must match
+          # spec.environment.images.nginx in lesson.yaml.
           image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
           ports:
             - containerPort: 80
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

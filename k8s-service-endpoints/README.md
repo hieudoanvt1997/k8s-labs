@@ -20,35 +20,54 @@ Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
 
 ## Các bước
 
-### 1. Hai loại địa chỉ
+### 1. Pod, Service và EndpointSlice
 
 ```bash
 kubectl apply -f manifests/web.yaml -f manifests/web-service.yaml
 kubectl wait --for=jsonpath='{.status.readyReplicas}'=3 deploy/web --timeout=120s
-kubectl get pods -l app=web -o custom-columns=POD:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName
+kubectl get pods -l app=web \
+  -o custom-columns=POD:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName
+
 kubectl get svc web -o wide
+kubectl get endpointslices -l kubernetes.io/service-name=web -o custom-columns=\
+SLICE:.metadata.name,ENDPOINTS:.endpoints[*].addresses,READY:.endpoints[*].conditions.ready
+
 ```
 
-### 2. Object ở giữa
+### 2. Pod đổi, danh sách theo kịp
 
 ```bash
-kubectl get endpointslices -l kubernetes.io/service-name=web -o custom-columns=SLICE:.metadata.name,ENDPOINTS:.endpoints[*].addresses,READY:.endpoints[*].conditions.ready
-```
-
-### 3. Pod đổi, danh sách theo kịp
-
-```bash
+bash validation/check.sh synced
 kubectl delete pod -l app=web
 kubectl wait --for=jsonpath='{.status.readyReplicas}'=3 deploy/web --timeout=120s
-kubectl get pods -l app=web -o custom-columns=POD:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName
-kubectl get endpointslices -l kubernetes.io/service-name=web -o custom-columns=SLICE:.metadata.name,ENDPOINTS:.endpoints[*].addresses,READY:.endpoints[*].conditions.ready
+for i in $(seq 5); do bash validation/check.sh synced >/dev/null && exit 0; sleep 2; done; exit 1
+kubectl get pods -l app=web \
+  -o custom-columns=POD:.metadata.name,IP:.status.podIP,NODE:.spec.nodeName
+
+kubectl get endpointslices -l kubernetes.io/service-name=web -o custom-columns=\
+SLICE:.metadata.name,ENDPOINTS:.endpoints[*].addresses,READY:.endpoints[*].conditions.ready
+
+kubectl get svc web -o wide
+bash validation/check.sh synced
 ```
 
-### 4. Có địa chỉ, không có đích
+### 3. Có địa chỉ, không có đích
 
 ```bash
-kubectl apply -f manifests/service-wrong-label.yaml
-kubectl get endpointslices -o 'custom-columns=SLICE:.metadata.name,SERVICE:.metadata.labels.kubernetes\.io/service-name,ENDPOINTS:.endpoints[*].addresses'
+kubectl apply -f manifests/web-typo.yaml
+kubectl get svc -o wide
+kubectl get endpointslices -o custom-columns=\
+'SLICE:.metadata.name,SERVICE:.metadata.labels.kubernetes\.io/service-name,'\
+'ENDPOINTS:.endpoints[*].addresses'
+
+bash validation/check.sh typo
+```
+
+### 4. Sửa selector, danh sách có pod
+
+```bash
+kubectl set selector service web-typo app=web
+bash validation/check.sh typo
 ```
 
 ## Kiểm tra

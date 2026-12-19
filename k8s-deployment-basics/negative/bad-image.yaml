@@ -1,7 +1,7 @@
-# Negative case 'image-missing' — validation phải trả exit 2.
-# Digest bịa ra, registry không thể pull. Pod kẹt ImagePullBackOff, không bao
-# giờ Ready. Kiểm rằng validation phân biệt được "sai số lượng" với "pod không
-# chạy được" — hai lỗi khác nhau, hai exit code khác nhau.
+# Negative case 'image-missing': validation must exit 2.
+# A made-up digest the registry cannot serve. The pods stay in ImagePullBackOff
+# and never become Ready. Checks that validation tells "wrong replica count"
+# apart from "pods cannot run": two different failures, two exit codes.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,5 +24,9 @@ spec:
           ports:
             - containerPort: 80
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

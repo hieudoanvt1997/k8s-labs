@@ -1,8 +1,8 @@
-# Deployment ĐỐI CHỨNG — cố ý không có securityContext nào.
+# Control Deployment: deliberately has no securityContext at all.
 #
-# Nó tồn tại để bài viết không phải khẳng định "mặc định thì trông thế này".
-# Hai khối output cạnh nhau, cùng một lần chạy, cùng một cluster: người đọc tự
-# thấy khác biệt thay vì phải tin tác giả.
+# It exists so the lesson does not have to claim "this is what the default
+# looks like". Both outputs come from the same run on the same cluster, so the
+# reader sees the difference instead of taking the author's word for it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -25,5 +25,9 @@ spec:
           ports:
             - containerPort: 80
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

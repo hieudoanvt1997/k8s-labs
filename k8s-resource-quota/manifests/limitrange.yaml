@@ -1,5 +1,5 @@
-# Nửa còn lại. LimitRange điền giá trị cho container nào không tự khai, nên
-# quota có cái để cộng thay vì từ chối.
+# The other half. The LimitRange fills in values for any container that does
+# not declare them, so the quota has numbers to add up instead of rejecting.
 apiVersion: v1
 kind: LimitRange
 metadata:
@@ -7,6 +7,12 @@ metadata:
 spec:
   limits:
     - type: Container
-      defaultRequest: { cpu: 50m, memory: 64Mi }
-      default:        { cpu: 200m, memory: 128Mi }
-      max:            { cpu: 500m, memory: 256Mi }
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      default:
+        cpu: 200m
+        memory: 128Mi
+      max:
+        cpu: 500m
+        memory: 256Mi

@@ -1,20 +1,22 @@
-# Ba dòng đáng chú ý: replicas, selector, template.
+# Three fields matter: replicas, selector, template.
 #
-# Bạn không tạo pod. Bạn khai báo "tôi muốn có 3 pod trông như thế này", rồi
-# một controller ở đâu đó trong cluster có nhiệm vụ làm cho điều đó thành sự thật
-# — và giữ nó đúng như vậy, mãi mãi.
+# You do not create pods. You declare "I want 3 pods that look like this", and a
+# controller in the cluster makes that true and keeps it true.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
-  labels: { app: web }
+  labels:
+    app: web
 spec:
   replicas: 3
   selector:
-    matchLabels: { app: web }
+    matchLabels:
+      app: web
   template:
     metadata:
-      labels: { app: web }
+      labels:
+        app: web
     spec:
       containers:
         - name: nginx
@@ -22,5 +24,9 @@ spec:
           ports:
             - containerPort: 80
           resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits:   { cpu: 100m, memory: 64Mi }
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
