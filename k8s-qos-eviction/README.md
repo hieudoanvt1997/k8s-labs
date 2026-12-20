@@ -4,13 +4,15 @@ Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
 
 ## Chuẩn bị
 
-- Kubernetes 1.36.4, kind v0.33.0, kubectl cùng phiên bản với cụm.
+- Kubernetes 1.36.4, kind v0.33.0, kubectl 1.36 (lệch một bản minor so với cụm vẫn được), git.
 - Docker (kind chạy node trong container).
+- jq.
 
 ```bash
 git clone https://github.com/hieudoanvt1997/k8s-labs.git
 cd k8s-labs
-kind create cluster --name lab --config kind/1.36.4.yaml
+kind create cluster --name lab --config kind/1.36.4.yaml --wait 180s
+kubectl wait --for=condition=Ready nodes --all --timeout=180s
 cd k8s-qos-eviction
 kubectl create namespace lab
 kubectl config set-context --current --namespace lab
