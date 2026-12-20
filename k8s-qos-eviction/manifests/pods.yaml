@@ -1,0 +1,75 @@
+# Three pods on the same node (lab-worker), one per QoS class.
+#   steady  requests = limits for CPU and memory        -> Guaranteed
+#   idle    no requests, no limits                       -> BestEffort
+#   hungry  small memory request, large memory limit     -> Burstable
+# The QoS class is not written here: the API server computes it from the
+# resources block when the pod is created, and stores it in status.qosClass.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: steady
+  labels:
+    app: qos-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker
+  containers:
+    - name: steady
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 50m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: idle
+  labels:
+    app: qos-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker
+  containers:
+    - name: idle
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hungry
+  labels:
+    app: qos-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker
+  # A bare pod: after eviction nothing recreates it, so its status stays readable.
+  restartPolicy: Never
+  containers:
+    - name: hungry
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      # Stand-in for a cache that loads 800 MiB once it is told to start, in
+      # 16 parts of 50 MiB, one every 2 seconds: kubelet's per-pod memory figures
+      # lag behind, and a pod that grows all at once can still look idle to
+      # kubelet at the moment the node crosses the threshold.
+      # It waits for the file /tmp/load. Each part is a tail that keeps a line
+      # with no newline in memory until its input ends; sleep keeps the pipe
+      # open, so tail holds its 50 MiB for as long as the container runs.
+      command:
+        - sh
+        - -c
+        - >-
+          until [ -e /tmp/load ]; do sleep 1; done;
+          for i in $(seq 16); do
+          ( { head -c 50M /dev/zero; exec sleep infinity; } | tail > /dev/null ) &
+          sleep 2; done;
+          echo "loaded 800 MiB" >&2; wait
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 1Gi

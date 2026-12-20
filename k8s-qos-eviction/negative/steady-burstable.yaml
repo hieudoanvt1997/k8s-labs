@@ -1,0 +1,16 @@
+# Negative: steady sets requests = limits for memory, but its CPU has no
+# limit. The API server puts it in the Burstable class. Validation must exit 1.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: steady
+spec:
+  containers:
+    - name: steady
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 64Mi

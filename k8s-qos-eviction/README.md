@@ -1,0 +1,98 @@
+# Node thiếu RAM: kubelet evict theo mức vượt request, không theo QoS
+
+Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+
+## Chuẩn bị
+
+- Kubernetes 1.36.4, kind v0.33.0, kubectl cùng phiên bản với cụm.
+- Docker (kind chạy node trong container).
+
+```bash
+git clone https://github.com/hieudoanvt1997/k8s-labs.git
+cd k8s-labs
+kind create cluster --name lab --config kind/1.36.4.yaml
+cd k8s-qos-eviction
+kubectl create namespace lab
+kubectl config set-context --current --namespace lab
+```
+
+Tên pod, IP và thời gian trên máy bạn sẽ khác với bài viết.
+
+## Các bước
+
+### 1. Ba pod, ba QoS class, ba mức oom_score_adj
+
+```bash
+kubectl apply -f manifests/pods.yaml
+kubectl wait --for=condition=Ready pod/steady pod/idle pod/hungry --timeout=120s
+kubectl get pods -o custom-columns=\
+NAME:.metadata.name,NODE:.spec.nodeName,QOS:.status.qosClass,\
+MEM_REQ:.spec.containers[0].resources.requests.memory,\
+MEM_LIM:.spec.containers[0].resources.limits.memory,STATUS:.status.phase
+
+echo "steady $(kubectl exec steady -- cat /proc/1/oom_score_adj)"
+echo "idle   $(kubectl exec idle -- cat /proc/1/oom_score_adj)"
+echo "hungry $(kubectl exec hungry -- cat /proc/1/oom_score_adj)"
+
+bash validation/check.sh ready
+```
+
+### 2. Ngưỡng eviction RAM của kubelet trên lab-worker
+
+```bash
+bash validation/node-memory.sh lab-worker
+bash validation/set-eviction-threshold.sh lab-worker 500
+docker exec lab-worker grep -A4 '^evictionHard:' /var/lib/kubelet/config.yaml
+```
+
+### 3. kubelet đẩy hungry ra khi node xuống dưới ngưỡng
+
+```bash
+kubectl exec hungry -- touch /tmp/load
+kubectl wait pod/hungry --for=jsonpath='{.status.phase}'=Failed --timeout=180s
+bash validation/reset-eviction-threshold.sh lab-worker
+kubectl get events --field-selector involvedObject.name=hungry \
+  --sort-by=.metadata.creationTimestamp \
+  -o custom-columns=REASON:.reason,FROM:.reportingComponent,MESSAGE:.message
+
+```
+
+### 4. Pod dùng không quá request đứng cuối hàng
+
+```bash
+kubectl get events --field-selector reason=Evicted \
+  --sort-by=.firstTimestamp \
+  -o custom-columns=FIRST:.firstTimestamp,POD:.involvedObject.name,MESSAGE:.message
+
+kubectl get pods -o custom-columns=\
+NAME:.metadata.name,QOS:.status.qosClass,PHASE:.status.phase,REASON:.status.reason
+
+bash validation/check.sh evicted
+```
+
+### 5. Đưa pod worker vào class Guaranteed
+
+```bash
+kubectl apply -f manifests/worker.yaml
+bash validation/check.sh guaranteed
+kubectl delete pod worker
+kubectl set resources -f manifests/worker.yaml --local --limits=cpu=50m -o yaml \
+  | kubectl apply -f -
+
+kubectl wait --for=condition=Ready pod/worker --timeout=120s
+bash validation/check.sh guaranteed
+```
+
+## Kiểm tra
+
+Script trả 0 khi mọi phép kiểm đạt, mã khác cho biết hỏng ở đâu (xem đầu file).
+
+```bash
+bash validation/qos-eviction.sh lab
+```
+
+## Dọn dẹp
+
+```bash
+kind delete cluster --name lab
+```
