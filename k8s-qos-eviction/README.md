@@ -53,15 +53,24 @@ docker exec lab-worker grep -A4 '^evictionHard:' /var/lib/kubelet/config.yaml
 kubectl exec hungry -- touch /tmp/load
 kubectl wait pod/hungry --for=jsonpath='{.status.phase}'=Failed --timeout=180s
 bash validation/reset-eviction-threshold.sh lab-worker
-kubectl get events --field-selector involvedObject.name=hungry \
-  --sort-by=.metadata.creationTimestamp \
+sel=involvedObject.name=hungry,reason!=Pulling,reason!=Pulled,reason!=TaintManagerEviction
+kubectl get events --field-selector "$sel" --sort-by=.metadata.creationTimestamp \
   -o custom-columns=REASON:.reason,FROM:.reportingComponent,MESSAGE:.message
 
+bash validation/check.sh evicted
 ```
 
 ### 4. Pod dùng không quá request đứng cuối hàng
 
 ```bash
+bash validation/wait-node-stats.sh lab-worker
+bash validation/set-eviction-threshold.sh lab-worker 500
+kubectl apply -f manifests/filler.yaml
+kubectl wait --for=condition=Ready pod/filler --timeout=120s
+bash validation/wait-node-stats.sh lab-worker
+kubectl exec filler -- touch /tmp/load
+bash validation/wait-evicted.sh idle
+bash validation/reset-eviction-threshold.sh lab-worker
 kubectl get events --field-selector reason=Evicted \
   --sort-by=.firstTimestamp \
   -o custom-columns=FIRST:.firstTimestamp,POD:.involvedObject.name,MESSAGE:.message
@@ -69,7 +78,7 @@ kubectl get events --field-selector reason=Evicted \
 kubectl get pods -o custom-columns=\
 NAME:.metadata.name,QOS:.status.qosClass,PHASE:.status.phase,REASON:.status.reason
 
-bash validation/check.sh evicted
+bash validation/check.sh ranking
 ```
 
 ### 5. Đưa pod worker vào class Guaranteed

@@ -1,0 +1,58 @@
+# Second round of the lab: pod filler pulls lab-worker under the eviction
+# threshold again, after kubelet has evicted hungry and the threshold has been
+# raised a second time. kubelet then has to pick among idle (over its request,
+# request 0), steady (under its request) and filler itself.
+#
+# filler loads 800 MiB with a request of 16Mi, so it is far over its request.
+# It carries a PriorityClass ABOVE the default (0). kubelet ranks pods by
+# "over request" first, then priority, then how much over: idle and filler
+# are both over, filler has the higher priority, so idle goes first even
+# though filler is over by far more. steady, under its request, comes after
+# both.
+#
+# The request is small on purpose: raising evictionHard also lowers the
+# node's allocatable memory, and a large request may no longer fit.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-filler
+value: 1000
+globalDefault: false
+preemptionPolicy: Never
+description: "k8s-qos-eviction lab: above the default priority of the other pods"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: filler
+  labels:
+    app: qos-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker
+  priorityClassName: lab-filler
+  # The node may still carry the memory-pressure taint from the first round
+  # (the condition stays True for evictionPressureTransitionPeriod, 5 minutes).
+  tolerations:
+    - key: node.kubernetes.io/memory-pressure
+      operator: Exists
+      effect: NoSchedule
+  restartPolicy: Never
+  containers:
+    - name: filler
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      # Same loader as hungry: waits for /tmp/load, then 16 parts of 50 MiB,
+      # one every 2 seconds, held by tail until the container stops.
+      command:
+        - sh
+        - -c
+        - >-
+          until [ -e /tmp/load ]; do sleep 1; done;
+          for i in $(seq 16); do
+          ( { head -c 50M /dev/zero; exec sleep infinity; } | tail > /dev/null ) &
+          sleep 2; done;
+          echo "loaded 800 MiB" >&2; wait
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

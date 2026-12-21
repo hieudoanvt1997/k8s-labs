@@ -3,11 +3,12 @@
 #
 #   validation/check.sh ready        # steady, idle, hungry Running, each in its QoS class
 #   validation/check.sh evicted      # kubelet evicted hungry; steady and idle still Running
+#   validation/check.sh ranking      # second round: kubelet evicted idle, steady still Running
 #   validation/check.sh guaranteed   # pod worker (exercise) is in the Guaranteed class
 #
 # Prints one OK line per check, or NOT YET with a hint, and exits non-zero.
 set -uo pipefail
-want=${1:?usage: check.sh <ready|evicted|guaranteed>}
+want=${1:?usage: check.sh <ready|evicted|ranking|guaranteed>}
 
 phase() { kubectl get pod "$1" -o jsonpath='{.status.phase}' 2>/dev/null; }
 qos()   { kubectl get pod "$1" -o jsonpath='{.status.qosClass}' 2>/dev/null; }
@@ -84,6 +85,45 @@ evicted)
     fi
     echo "OK       pod steady is in QoS class Guaranteed"
     ;;
+ranking)
+    # The phase of an evicted pod depends on the exit code of its container
+    # (nginx exits 0 when stopped), and status.reason may stay empty: check
+    # the Evicted event written by kubelet instead.
+    n=0
+    for _ in $(seq 20); do
+        n=$(kubectl get events --field-selector involvedObject.name=idle,reason=Evicted \
+            -o name 2>/dev/null | wc -l)
+        (( n > 0 )) && break
+        sleep 1
+    done
+    ph=$(phase idle)
+    if (( n == 0 )) || [[ "$ph" == Running ]]; then
+        echo "NOT YET  pod idle is ${ph:-missing}, no Evicted event from kubelet yet"
+        echo "hint     raise the threshold again, create filler and start its load:"
+        echo "hint     bash validation/set-eviction-threshold.sh lab-worker 500"
+        echo "hint     kubectl apply -f manifests/filler.yaml"
+        echo "hint     kubectl exec filler -- touch /tmp/load"
+        exit 5
+    fi
+    echo "OK       kubelet evicted pod idle (phase $ph)"
+    ps=$(phase steady)
+    if [[ "$ps" != Running ]]; then
+        echo "NOT YET  pod steady is ${ps:-missing}, expected Running"
+        echo "hint     steady stays under its request and has the default priority;"
+        echo "hint     kubelet takes idle, then filler (still over its request), before steady"
+        exit 5
+    fi
+    echo "OK       pod steady is still Running, QoS class $(qos steady)"
+    ev=$(kubectl get events --field-selector reason=Evicted \
+         -o jsonpath='{range .items[*]}{.firstTimestamp} {.involvedObject.name}{"\n"}{end}' 2>/dev/null)
+    th=$(awk '$2 == "hungry" { print $1; exit }' <<<"$ev")
+    ti=$(awk '$2 == "idle" { print $1; exit }' <<<"$ev")
+    if [[ -z "$th" || -z "$ti" || "$ti" < "$th" ]]; then
+        echo "NOT YET  expected hungry evicted before idle (hungry: ${th:-none}, idle: ${ti:-none})"
+        exit 5
+    fi
+    echo "OK       kubelet evicted hungry first, then idle"
+    ;;
 guaranteed)
     ph=""
     for _ in $(seq 20); do
@@ -108,7 +148,7 @@ guaranteed)
     echo "OK       oom_score_adj of its main process is $adj"
     ;;
 *)
-    echo "usage: check.sh <ready|evicted|guaranteed>" >&2
+    echo "usage: check.sh <ready|evicted|ranking|guaranteed>" >&2
     exit 9
     ;;
 esac
