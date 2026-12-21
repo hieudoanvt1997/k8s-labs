@@ -1,0 +1,14 @@
+# PVC `data` without storageClassName: the cluster fills in its default
+# StorageClass when the PVC is created (on kind: `standard`, local-path).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  labels:
+    app: web
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi

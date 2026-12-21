@@ -1,0 +1,61 @@
+# Negative: PVC data is Bound and pod web is Ready, but the volume is mounted
+# at /srv/data while the app writes to /data. The grader must exit 3.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  labels:
+    app: web
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          # Write one line to the volume on start, then serve as usual.
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /data
+              echo "written by pod $(hostname)" >> /data/hello.txt
+              exec nginx -g 'daemon off;'
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - name: data
+              mountPath: /srv/data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        # The pod gets this volume only after PVC `data` is Bound.
+        - name: data
+          persistentVolumeClaim:
+            claimName: data

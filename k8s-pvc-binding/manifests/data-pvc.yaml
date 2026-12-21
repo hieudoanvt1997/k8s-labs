@@ -1,0 +1,16 @@
+# PVC `data` as copied from another cluster: it asks for StorageClass
+# `fast-ssd`. The manifest is valid, the API server accepts it, but this
+# cluster has no StorageClass with that name.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  labels:
+    app: web
+spec:
+  storageClassName: fast-ssd
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi

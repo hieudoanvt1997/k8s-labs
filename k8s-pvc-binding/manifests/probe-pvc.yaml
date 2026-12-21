@@ -1,0 +1,11 @@
+# PVC `probe` with the default StorageClass and no pod using it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: probe
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi
