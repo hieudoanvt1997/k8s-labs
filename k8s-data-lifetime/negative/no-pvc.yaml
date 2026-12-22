@@ -1,0 +1,32 @@
+# Negative: Deployment report as handed out in the exercise, with no PVC.
+# The grader must exit 1 (PVC report-data is missing).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: report
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /var/report
+              echo "pod=$(hostname)" >> /var/report/boot.log
+              exec nginx -g 'daemon off;'
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2

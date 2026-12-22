@@ -1,0 +1,40 @@
+# Exercise: Deployment `report` appends one line per container start to
+# /var/report/boot.log. There is no volume yet, so the file lives on the
+# container's own filesystem and is lost with every new container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: report
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /var/report
+              echo "pod=$(hostname)" >> /var/report/boot.log
+              exec nginx -g 'daemon off;'
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

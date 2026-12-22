@@ -1,0 +1,70 @@
+# Deployment `web`, one nginx pod. On every container start it appends one
+# line to boot.log in three places, so each place shows what it kept:
+#   /scratch  the container's own filesystem (no volume)
+#   /cache    an emptyDir volume
+#   /data     PVC `data`
+# The line is "pod=<pod name> start=<n>", where n counts the container starts
+# of this pod (read from /cache, which lives as long as the pod).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 5
+      # The default is 300 s (added by the DefaultTolerationSeconds admission
+      # plugin). 10 s keeps the "node down" part of the lab short.
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /scratch
+              n=$(( $(cat /cache/boot.log 2>/dev/null | wc -l) + 1 ))
+              line="pod=$(hostname) start=$n"
+              for d in /scratch /cache /data; do echo "$line" >> "$d/boot.log"; done
+              exec nginx -g 'daemon off;'
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - name: cache
+              mountPath: /cache
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        # emptyDir: created empty with the pod, removed with the pod.
+        - name: cache
+          emptyDir: {}
+        # PVC: a separate object; the pod only refers to it by name.
+        - name: data
+          persistentVolumeClaim:
+            claimName: data

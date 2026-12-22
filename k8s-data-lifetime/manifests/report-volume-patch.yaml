@@ -1,0 +1,16 @@
+# Exercise solution, part 2: strategic merge patch for Deployment `report`.
+# It mounts PVC `report-data` at /var/report. volumes and volumeMounts are
+# merged by name, so the rest of the pod template stays as it is.
+#   kubectl patch deployment report --patch-file manifests/report-volume-patch.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: report
+          volumeMounts:
+            - name: report-data
+              mountPath: /var/report
+      volumes:
+        - name: report-data
+          persistentVolumeClaim:
+            claimName: report-data

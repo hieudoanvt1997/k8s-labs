@@ -11,6 +11,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-blue-green](k8s-blue-green/) | Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue? | 1.36.4 |
 | [k8s-canary](k8s-canary/) | Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi | 1.36.4 |
 | [k8s-configmap-reload](k8s-configmap-reload/) | Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file | 1.36.4 |
+| [k8s-data-lifetime](k8s-data-lifetime/) | emptyDir, PVC và filesystem container: dữ liệu mất khi nào? | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | kubectl apply trả về rồi, nhưng chưa có gì chạy | 1.36.4 |
 | [k8s-env-vs-volume](k8s-env-vs-volume/) | Vì sao sửa ConfigMap chỉ cập nhật volume mà bỏ qua env và subPath? | 1.36.4 |
 | [k8s-ingress-controller](k8s-ingress-controller/) | Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến | 1.36.4 |
