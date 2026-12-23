@@ -1,0 +1,45 @@
+# A cluster-wide rule written by the platform team: every new pod must carry
+# a non-empty label "team". ValidatingAdmissionPolicy runs inside the API
+# server (no webhook to deploy); the expression is CEL.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-team-label
+spec:
+  failurePolicy: Fail
+  # The policy only looks at pods. A Deployment or a Job is never checked
+  # here: their pods are, when a controller asks to create them.
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+        resources:
+          - pods
+  validations:
+    - expression: >-
+        has(object.metadata.labels) && 'team' in object.metadata.labels
+        && object.metadata.labels['team'] != ''
+      # The message names the user who sent the create request, so the
+      # rejection tells who was refused.
+      messageExpression: >-
+        'pod must carry label team; request sent by ' + request.userInfo.username
+      reason: Forbidden
+---
+# The binding switches the policy on, with action Deny, for namespaces that
+# carry the label team-label=required (the lab namespace does).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-team-label
+spec:
+  policyName: require-team-label
+  validationActions:
+    - Deny
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        team-label: required

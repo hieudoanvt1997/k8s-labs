@@ -1,0 +1,28 @@
+# Exercise: a Job with the same mistake. The label team is on the Job object,
+# the pod template has none, so the Job controller cannot create any pod.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report
+  labels:
+    app: report
+    team: payments
+spec:
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - echo report done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

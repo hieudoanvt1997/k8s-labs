@@ -1,0 +1,34 @@
+# Negative case 'label-ok-crashing': validation must exit 3.
+# The label is in the pod template, so admission lets the pods in, but the
+# container exits right away. Pods exist and never become Ready: a different
+# failure from "pods were never created", so a different exit code.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+    team: payments
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 30
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+        team: payments
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - exit 1
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

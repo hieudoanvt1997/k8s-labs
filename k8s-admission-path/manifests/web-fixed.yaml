@@ -1,0 +1,36 @@
+# Deployment web. The label team in metadata.labels below belongs to the
+# Deployment object only: pods take their labels from
+# spec.template.metadata.labels, and the policy checks pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+    team: payments
+spec:
+  replicas: 2
+  # Lab speed-up: the default is 600 seconds. After 30 seconds without
+  # progress the Deployment is marked ProgressDeadlineExceeded and
+  # "kubectl rollout status" exits with an error.
+  progressDeadlineSeconds: 30
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+        # The fix: the label sits in the pod template, so every pod the
+        # ReplicaSet creates carries it.
+        team: payments
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

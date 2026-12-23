@@ -1,0 +1,31 @@
+# Negative case 'label-on-deployment-only': validation must exit 2.
+# The Deployment is valid and the API server stores it. Its pod template has
+# no label team, so every pod the ReplicaSet asks for is rejected by the
+# policy: the Deployment exists and no pod is ever created.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+    team: payments
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 30
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
