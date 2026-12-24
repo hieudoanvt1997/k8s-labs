@@ -21,6 +21,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-logs-previous](k8s-logs-previous/) | kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ | 1.36.4 |
 | [k8s-namespace-boundary](k8s-namespace-boundary/) | Namespace là phạm vi tên, không phải ranh giới mạng | 1.36.4 |
 | [k8s-pod-security-baseline](k8s-pod-security-baseline/) | Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server | 1.36.4 |
+| [k8s-probes](k8s-probes/) | Liveness probe hỏng: kubelet khởi động lại container trong cùng pod | 1.36.4 |
 | [k8s-pvc-binding](k8s-pvc-binding/) | Pod Pending vì PVC: lỗi StorageClass chỉ hiện trong event của PVC | 1.36.4 |
 | [k8s-qos-eviction](k8s-qos-eviction/) | Node thiếu RAM: kubelet evict theo mức vượt request, không theo QoS | 1.36.4 |
 | [k8s-rbac-get-list](k8s-rbac-get-list/) | Vì sao RBAC chặn kubectl get pods khi Role đã có verb get? | 1.36.4 |

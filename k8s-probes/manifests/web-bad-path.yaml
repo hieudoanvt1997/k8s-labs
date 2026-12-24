@@ -1,0 +1,66 @@
+# A new version of Deployment web: same app, but the liveness probe path lost
+# a letter, /health instead of /healthz. The app answers 404 on /health.
+# Fix the probe path in this file, then kubectl apply it again.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-conf
+data:
+  default.conf: |
+    log_format probe '"$request" $status "$http_user_agent"';
+    server {
+      listen 80;
+      access_log /var/log/nginx/access.log probe;
+      location = /healthz {
+        default_type text/plain;
+        if (-f /tmp/unhealthy) {
+          return 503 "unhealthy\n";
+        }
+        return 200 "ok\n";
+      }
+      location = / {
+        default_type text/plain;
+        return 200 "pod=$hostname\n";
+      }
+      location / {
+        return 404;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: conf
+          configMap:
+            name: web-conf

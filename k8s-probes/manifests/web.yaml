@@ -1,0 +1,77 @@
+# Deployment web: one nginx pod with a liveness probe on /healthz.
+#
+# nginx answers /healthz with 200 "ok", or with 503 "unhealthy" while the file
+# /tmp/unhealthy exists inside the container. Creating that file is how the
+# lab makes the app look stuck without stopping its process.
+#
+# Any other path than / and /healthz is a 404, as in a real app.
+#
+# Every request is logged as one line: the request, the status code and the
+# User-Agent header, so the log shows who calls /healthz and what it got.
+# The file replaces default.conf of the image; log_format is valid here
+# because conf.d/*.conf is included inside the http block of nginx.conf.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-conf
+data:
+  default.conf: |
+    log_format probe '"$request" $status "$http_user_agent"';
+    server {
+      listen 80;
+      access_log /var/log/nginx/access.log probe;
+      location = /healthz {
+        default_type text/plain;
+        if (-f /tmp/unhealthy) {
+          return 503 "unhealthy\n";
+        }
+        return 200 "ok\n";
+      }
+      location = / {
+        default_type text/plain;
+        return 200 "pod=$hostname\n";
+      }
+      location / {
+        return 404;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          # kubelet on the node of the pod sends GET /healthz every 2 seconds.
+          # Three failures in a row and kubelet restarts the container.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: conf
+          configMap:
+            name: web-conf
