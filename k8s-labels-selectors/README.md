@@ -1,6 +1,8 @@
 # Đổi một nhãn và pod rời khỏi controller đang quản nó
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Đổi một nhãn và pod rời khỏi controller đang quản nó](https://heyhieudvt.com/blog/doi-mot-nhan-va-pod-roi-khoi-controller-dang-quan-no)
+
+Bản ngắn cùng chủ đề: [Chủ của pod nằm ở ownerReferences, nhãn chỉ chọn ứng viên](https://heyhieudvt.com/blog/chu-cua-pod-nam-o-ownerreferences-nhan-chi-chon-ung-vien)
 
 ## Chuẩn bị
 

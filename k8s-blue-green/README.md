@@ -1,6 +1,8 @@
 # Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue?
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue?](https://heyhieudvt.com/blog/doi-selector-cua-service-sang-green-vi-sao-ket-noi-cu-van-toi-blue)
+
+Bản ngắn cùng chủ đề: [Đổi selector Service: conntrack giữ kết nối TCP cũ ở lại pod blue](https://heyhieudvt.com/blog/doi-selector-service-conntrack-giu-ket-noi-tcp-cu-o-lai-pod-blue)
 
 ## Chuẩn bị
 

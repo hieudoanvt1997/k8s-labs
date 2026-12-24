@@ -1,6 +1,8 @@
 # kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ](https://heyhieudvt.com/blog/kubectl-logs-previous-chi-lui-mot-lan-chay-vi-kubelet-xoa-log-cu)
+
+Bản ngắn cùng chủ đề: [kubectl logs --previous chỉ lùi được một lần, log cũ bị kubelet xoá](https://heyhieudvt.com/blog/kubectl-logs-previous-chi-lui-duoc-mot-lan-log-cu-bi-kubelet-xoa)
 
 ## Chuẩn bị
 

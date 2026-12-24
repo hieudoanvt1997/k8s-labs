@@ -1,6 +1,8 @@
 # emptyDir, PVC và filesystem container: dữ liệu mất khi nào?
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [emptyDir, PVC và filesystem container: dữ liệu mất khi nào?](https://heyhieudvt.com/blog/emptydir-pvc-va-filesystem-container-du-lieu-mat-khi-nao)
+
+Bản ngắn cùng chủ đề: [Filesystem container, emptyDir và PVC: file của pod mất khi nào?](https://heyhieudvt.com/blog/filesystem-container-emptydir-va-pvc-file-cua-pod-mat-khi-nao)
 
 ## Chuẩn bị
 

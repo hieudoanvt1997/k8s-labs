@@ -1,6 +1,8 @@
 # Vì sao Job OnFailure chạm backoffLimit lại không còn pod?
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Vì sao Job OnFailure chạm backoffLimit lại không còn pod?](https://heyhieudvt.com/blog/vi-sao-job-onfailure-cham-backofflimit-lai-khong-con-pod)
+
+Bản ngắn cùng chủ đề: [Cùng backoffLimit, vì sao Job OnFailure không còn pod để đọc log?](https://heyhieudvt.com/blog/cung-backofflimit-vi-sao-job-onfailure-khong-con-pod-de-doc-log)
 
 ## Chuẩn bị
 

@@ -1,6 +1,8 @@
 # Reconciliation loop: vì sao pod bị xoá vẫn tự động khôi phục
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Reconciliation loop: vì sao pod bị xoá vẫn tự động khôi phục](https://heyhieudvt.com/blog/reconciliation-loop-vi-sao-pod-bi-xoa-van-tu-dong-khoi-phuc)
+
+Bản ngắn cùng chủ đề: [Pod bị xoá không được khôi phục, controller tạo pod mới cho đủ số](https://heyhieudvt.com/blog/pod-bi-xoa-khong-duoc-khoi-phuc-controller-tao-pod-moi-cho-du-so)
 
 ## Chuẩn bị
 

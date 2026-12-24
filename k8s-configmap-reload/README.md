@@ -1,6 +1,8 @@
 # Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file](https://heyhieudvt.com/blog/sua-configmap-khong-lam-deployment-rollout-kubelet-chi-thay-file)
+
+Bản ngắn cùng chủ đề: [Sửa ConfigMap: kubelet chỉ thay file, app phải tự đọc lại](https://heyhieudvt.com/blog/sua-configmap-kubelet-chi-thay-file-app-phai-tu-doc-lai)
 
 ## Chuẩn bị
 

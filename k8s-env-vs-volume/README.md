@@ -1,6 +1,8 @@
 # Vì sao sửa ConfigMap chỉ cập nhật volume mà bỏ qua env và subPath?
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Vì sao sửa ConfigMap chỉ cập nhật volume mà bỏ qua env và subPath?](https://heyhieudvt.com/blog/vi-sao-sua-configmap-chi-cap-nhat-volume-ma-bo-qua-env-va-subpath)
+
+Bản ngắn cùng chủ đề: [Vì sao sửa ConfigMap thì volume đổi còn biến môi trường thì không?](https://heyhieudvt.com/blog/vi-sao-sua-configmap-thi-volume-doi-con-bien-moi-truong-thi-khong)
 
 ## Chuẩn bị
 

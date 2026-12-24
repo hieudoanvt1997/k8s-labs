@@ -1,6 +1,8 @@
 # Node thiếu RAM: kubelet evict theo mức vượt request, không theo QoS
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Node thiếu RAM: kubelet evict theo mức vượt request, không theo QoS](https://heyhieudvt.com/blog/node-thieu-ram-kubelet-evict-theo-muc-vuot-request-khong-theo-qos)
+
+Bản ngắn cùng chủ đề: [Node thiếu RAM: kubelet eviction xếp pod theo phần vượt request](https://heyhieudvt.com/blog/node-thieu-ram-kubelet-eviction-xep-pod-theo-phan-vuot-request)
 
 ## Chuẩn bị
 

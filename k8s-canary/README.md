@@ -1,6 +1,8 @@
 # Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi](https://heyhieudvt.com/blog/ti-le-canary-nam-o-endpointslice-ready-khong-co-truong-nao-ghi)
+
+Bản ngắn cùng chủ đề: [Tỉ lệ canary 10% nằm ở đâu khi Service không có trường trọng số?](https://heyhieudvt.com/blog/ti-le-canary-10-nam-o-dau-khi-service-khong-co-truong-trong-so)
 
 ## Chuẩn bị
 

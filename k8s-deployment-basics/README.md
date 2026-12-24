@@ -1,6 +1,8 @@
 # kubectl apply trả về rồi, nhưng chưa có gì chạy
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [kubectl apply trả về rồi, nhưng chưa có gì chạy](https://heyhieudvt.com/blog/kubectl-apply-tra-ve-roi-nhung-chua-co-gi-chay)
+
+Bản ngắn cùng chủ đề: [kubectl apply chỉ lưu bản khai, controller mới tạo pod](https://heyhieudvt.com/blog/kubectl-apply-chi-luu-ban-khai-controller-moi-tao-pod)
 
 ## Chuẩn bị
 

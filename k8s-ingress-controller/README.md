@@ -1,6 +1,8 @@
 # Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến](https://heyhieudvt.com/blog/ingress-chi-la-du-lieu-cho-toi-khi-controller-dung-luat-dinh-tuyen)
+
+Bản ngắn cùng chủ đề: [API server chỉ lưu Ingress, controller khớp class mới dựng luật](https://heyhieudvt.com/blog/api-server-chi-luu-ingress-controller-khop-class-moi-dung-luat)
 
 ## Chuẩn bị
 

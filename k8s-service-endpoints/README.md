@@ -1,6 +1,8 @@
 # Pod đổi IP liên tục: vì sao Service vẫn trỏ đúng
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Pod đổi IP liên tục: vì sao Service vẫn trỏ đúng](https://heyhieudvt.com/blog/pod-doi-ip-lien-tuc-vi-sao-service-van-tro-dung)
+
+Bản ngắn cùng chủ đề: [Service không giữ IP của pod: danh sách nằm ở EndpointSlice](https://heyhieudvt.com/blog/service-khong-giu-ip-cua-pod-danh-sach-nam-o-endpointslice)
 
 ## Chuẩn bị
 

@@ -1,6 +1,8 @@
 # Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod](https://heyhieudvt.com/blog/secret-chi-la-base64-ba-cua-doc-gia-tri-o-api-etcd-va-trong-pod)
+
+Bản ngắn cùng chủ đề: [Ba chỗ đọc được Secret: API base64, etcd và quyền tạo pod](https://heyhieudvt.com/blog/ba-cho-doc-duoc-secret-api-base64-etcd-va-quyen-tao-pod)
 
 ## Chuẩn bị
 
