@@ -1,6 +1,8 @@
 # ValidatingAdmissionPolicy cho pod: apply Deployment qua, pod bị chặn
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [ValidatingAdmissionPolicy cho pod: apply Deployment qua, pod bị chặn](https://heyhieudvt.com/blog/validatingadmissionpolicy-cho-pod-apply-deployment-qua-pod-bi-chan)
+
+Bản ngắn cùng chủ đề: [kubectl apply chỉ kiểm Deployment, lỗi tạo pod nằm ở ReplicaSet](https://heyhieudvt.com/blog/kubectl-apply-chi-kiem-deployment-loi-tao-pod-nam-o-replicaset)
 
 ## Chuẩn bị
 

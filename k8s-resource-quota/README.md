@@ -1,6 +1,8 @@
 # ResourceQuota và LimitRange: vì sao có ResourceQuota mà thiếu LimitRange thì pod mới bị từ chối
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [ResourceQuota và LimitRange: vì sao có ResourceQuota mà thiếu LimitRange thì pod mới bị từ chối](https://heyhieudvt.com/blog/resourcequota-va-limitrange-vi-sao-quota-thieu-limitrange-se-chan-moi-tien-trinh-deploy)
+
+Bản ngắn cùng chủ đề: [ResourceQuota thiếu LimitRange chặn mọi pod mới không khai resources](https://heyhieudvt.com/blog/resourcequota-thieu-limitrange-chan-moi-pod-moi-khong-khai-resources)
 
 ## Chuẩn bị
 

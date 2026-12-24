@@ -1,6 +1,8 @@
 # Pod Pending vì PVC: lỗi StorageClass chỉ hiện trong event của PVC
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Pod Pending vì PVC: lỗi StorageClass chỉ hiện trong event của PVC](https://heyhieudvt.com/blog/pod-pending-vi-pvc-loi-storageclass-chi-hien-trong-event-cua-pvc)
+
+Bản ngắn cùng chủ đề: [Pod Pending vì PVC chưa bind: lý do nằm ở event của PVC](https://heyhieudvt.com/blog/pod-pending-vi-pvc-chua-bind-ly-do-nam-o-event-cua-pvc)
 
 ## Chuẩn bị
 

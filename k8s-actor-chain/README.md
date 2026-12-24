@@ -1,6 +1,8 @@
 # Thành phần nào làm việc gì: khi hỏng thì đọc log ở đâu
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Thành phần nào làm việc gì: khi hỏng thì đọc log ở đâu](https://heyhieudvt.com/blog/ai-lam-viec-gi-va-khi-hong-thi-doc-log-cua-ai)
+
+Bản ngắn cùng chủ đề: [Pod không chạy: chưa có node là kẹt ở scheduler, có node là ở kubelet](https://heyhieudvt.com/blog/pod-khong-chay-chua-co-node-la-ket-o-scheduler-co-node-la-o-kubelet)
 
 ## Chuẩn bị
 

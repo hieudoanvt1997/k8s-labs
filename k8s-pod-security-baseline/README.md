@@ -1,6 +1,8 @@
 # Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server](https://heyhieudvt.com/blog/pod-security-admission-cuong-che-bon-thiet-lap-bao-mat-tai-tang-api-server)
+
+Bản ngắn cùng chủ đề: [securityContext chỉ là đề nghị: nhãn enforce mới khiến API server chặn pod](https://heyhieudvt.com/blog/securitycontext-chi-la-de-nghi-nhan-enforce-moi-khien-api-server-chan)
 
 ## Chuẩn bị
 

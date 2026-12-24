@@ -1,6 +1,8 @@
 # Namespace là phạm vi tên, không phải ranh giới mạng
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Namespace là phạm vi tên, không phải ranh giới mạng](https://heyhieudvt.com/blog/namespace-la-pham-vi-ten-khong-phai-ranh-gioi-mang)
+
+Bản ngắn cùng chủ đề: [Pod ở namespace khác vẫn gọi được Service của bạn](https://heyhieudvt.com/blog/pod-o-namespace-khac-van-goi-duoc-service-cua-ban)
 
 ## Chuẩn bị
 

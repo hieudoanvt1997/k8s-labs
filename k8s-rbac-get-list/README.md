@@ -1,6 +1,8 @@
 # Vì sao RBAC chặn kubectl get pods khi Role đã có verb get?
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Vì sao RBAC chặn kubectl get pods khi Role đã có verb get?](https://heyhieudvt.com/blog/vi-sao-rbac-chan-kubectl-get-pods-khi-role-da-co-verb-get)
+
+Bản ngắn cùng chủ đề: [Role có verb get, vì sao kubectl get pods lại cần quyền list?](https://heyhieudvt.com/blog/role-co-verb-get-vi-sao-kubectl-get-pods-lai-can-quyen-list)
 
 ## Chuẩn bị
 

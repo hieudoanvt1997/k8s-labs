@@ -1,6 +1,8 @@
 # Vì sao pod StatefulSet tạo lại đổi IP nhưng vẫn giữ PVC và tên DNS?
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Vì sao pod StatefulSet tạo lại đổi IP nhưng vẫn giữ PVC và tên DNS?](https://heyhieudvt.com/blog/vi-sao-pod-statefulset-tao-lai-doi-ip-nhung-van-giu-pvc-va-ten-dns)
+
+Bản ngắn cùng chủ đề: [Pod StatefulSet tạo lại: giữ tên và PVC, đổi UID và IP](https://heyhieudvt.com/blog/pod-statefulset-tao-lai-giu-ten-va-pvc-doi-uid-va-ip)
 
 ## Chuẩn bị
 

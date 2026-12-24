@@ -1,6 +1,8 @@
 # Liveness probe hỏng: kubelet khởi động lại container trong cùng pod
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Liveness probe hỏng: kubelet khởi động lại container trong cùng pod](https://heyhieudvt.com/blog/liveness-probe-hong-kubelet-khoi-dong-lai-container-trong-cung-pod)
+
+Bản ngắn cùng chủ đề: [Liveness probe hỏng: kubelet chạy lại container trong pod cũ](https://heyhieudvt.com/blog/liveness-probe-hong-kubelet-chay-lai-container-trong-pod-cu)
 
 ## Chuẩn bị
 

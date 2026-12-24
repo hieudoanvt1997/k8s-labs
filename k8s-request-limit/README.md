@@ -1,6 +1,8 @@
 # Scheduler xếp pod theo request, kernel cưỡng chế limit qua cgroup
 
-Lab của một bài trên blog: https://heyhieudvt.com/blog/category/kubernetes
+Bài viết của lab này: [Scheduler xếp pod theo request, kernel cưỡng chế limit qua cgroup](https://heyhieudvt.com/blog/scheduler-xep-pod-theo-request-kernel-cuong-che-limit-qua-cgroup)
+
+Bản ngắn cùng chủ đề: [Scheduler chỉ cộng requests, kernel cưỡng chế limits qua cgroup](https://heyhieudvt.com/blog/scheduler-chi-cong-requests-kernel-cuong-che-limits-qua-cgroup)
 
 ## Chuẩn bị
 
