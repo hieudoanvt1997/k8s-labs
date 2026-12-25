@@ -1,0 +1,95 @@
+# Negative: preStop sleeps 10 s and terminationGracePeriodSeconds is 10, so
+# nothing is left for the requests in flight after the stop signal. The
+# grader must exit 2.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-conf
+data:
+  default.conf: |
+    server {
+      listen 80;
+      access_log off;
+      location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+      }
+      location = /slow {
+        alias /tmp/slow.bin;
+        default_type application/octet-stream;
+        limit_rate 75k;
+      }
+      location / {
+        default_type text/plain;
+        return 200 "$hostname ";
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      # The whole shutdown must fit in here: first the preStop hook (10 s),
+      # then the stop signal and the requests still in flight (/slow: ~20 s).
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 1
+            periodSeconds: 1
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - head -c 1500000 /dev/zero > /tmp/slow.bin
+            # kubelet runs this hook before it sends the stop signal. For 10
+            # seconds nginx keeps serving, while the pod is taken out of
+            # Service web on every node.
+            preStop:
+              sleep:
+                seconds: 10
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: conf
+          configMap:
+            name: web-conf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

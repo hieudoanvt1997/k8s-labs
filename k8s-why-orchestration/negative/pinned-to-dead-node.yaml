@@ -1,0 +1,28 @@
+# Negative: Deployment `solo` pinned to lab-worker with nodeSelector. Negative
+# cases run after the lab, when lab-worker is already off: the controller
+# creates a pod, but the scheduler has no node that matches, so the pod stays
+# Pending. Pinning a Deployment to one machine brings back the docker run
+# problem. The grader must exit 3.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: solo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: solo
+  template:
+    metadata:
+      labels:
+        app: solo
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: lab-worker
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

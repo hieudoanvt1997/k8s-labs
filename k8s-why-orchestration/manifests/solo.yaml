@@ -1,0 +1,40 @@
+# Pod `solo`: the same nginx container as Deployment `web`, created directly
+# as a Pod. Nothing else in the cluster asks for this pod to exist.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: solo
+  labels:
+    app: solo
+spec:
+  # Same placement as Deployment `web`: lab-worker when possible.
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - lab-worker
+  # Same short wait as Deployment `web` (the default is 300 s).
+  tolerations:
+    - key: node.kubernetes.io/unreachable
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 10
+    - key: node.kubernetes.io/not-ready
+      operator: Exists
+      effect: NoExecute
+      tolerationSeconds: 10
+  # restartPolicy defaults to Always: the kubelet restarts any container that exits.
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

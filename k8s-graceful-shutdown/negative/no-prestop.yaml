@@ -1,0 +1,88 @@
+# Negative: Deployment web without a preStop hook. kubelet sends the stop
+# signal as soon as a pod is deleted. The grader must exit 1.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-conf
+data:
+  default.conf: |
+    server {
+      listen 80;
+      access_log off;
+      location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+      }
+      location = /slow {
+        alias /tmp/slow.bin;
+        default_type application/octet-stream;
+        limit_rate 75k;
+      }
+      location / {
+        default_type text/plain;
+        return 200 "$hostname ";
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  # A rolling update adds one new pod and waits until it is ready before it
+  # deletes one old pod, so two pods are always ready.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 1
+            periodSeconds: 1
+          lifecycle:
+            # Creates the file served by /slow. Not related to shutdown.
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - head -c 1500000 /dev/zero > /tmp/slow.bin
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: conf
+          configMap:
+            name: web-conf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

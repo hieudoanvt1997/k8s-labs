@@ -1,0 +1,17 @@
+# Negative: pod `solo` as it was before the exercise, created directly with no
+# Deployment. Nothing re-creates it when its node goes away. The grader must
+# exit 1 (no Deployment solo).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: solo
+  labels:
+    app: solo
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

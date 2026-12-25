@@ -15,6 +15,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-data-lifetime](k8s-data-lifetime/) | [emptyDir, PVC và filesystem container: dữ liệu mất khi nào?](https://heyhieudvt.com/blog/emptydir-pvc-va-filesystem-container-du-lieu-mat-khi-nao) | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | [kubectl apply trả về rồi, nhưng chưa có gì chạy](https://heyhieudvt.com/blog/kubectl-apply-tra-ve-roi-nhung-chua-co-gi-chay) | 1.36.4 |
 | [k8s-env-vs-volume](k8s-env-vs-volume/) | [Vì sao sửa ConfigMap chỉ cập nhật volume mà bỏ qua env và subPath?](https://heyhieudvt.com/blog/vi-sao-sua-configmap-chi-cap-nhat-volume-ma-bo-qua-env-va-subpath) | 1.36.4 |
+| [k8s-graceful-shutdown](k8s-graceful-shutdown/) | [Rollout rơi request vì tín hiệu dừng không chờ kube-proxy gỡ luật](https://heyhieudvt.com/blog/rollout-roi-request-vi-tin-hieu-dung-khong-cho-kube-proxy-go-luat) | 1.36.4 |
 | [k8s-ingress-controller](k8s-ingress-controller/) | [Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến](https://heyhieudvt.com/blog/ingress-chi-la-du-lieu-cho-toi-khi-controller-dung-luat-dinh-tuyen) | 1.36.4 |
 | [k8s-job-backofflimit](k8s-job-backofflimit/) | [Vì sao Job OnFailure chạm backoffLimit lại không còn pod?](https://heyhieudvt.com/blog/vi-sao-job-onfailure-cham-backofflimit-lai-khong-con-pod) | 1.36.4 |
 | [k8s-labels-selectors](k8s-labels-selectors/) | [Đổi một nhãn và pod rời khỏi controller đang quản nó](https://heyhieudvt.com/blog/doi-mot-nhan-va-pod-roi-khoi-controller-dang-quan-no) | 1.36.4 |
@@ -33,5 +34,6 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-secret-base64](k8s-secret-base64/) | [Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod](https://heyhieudvt.com/blog/secret-chi-la-base64-ba-cua-doc-gia-tri-o-api-etcd-va-trong-pod) | 1.36.4 |
 | [k8s-service-endpoints](k8s-service-endpoints/) | [Pod đổi IP liên tục: vì sao Service vẫn trỏ đúng](https://heyhieudvt.com/blog/pod-doi-ip-lien-tuc-vi-sao-service-van-tro-dung) | 1.36.4 |
 | [k8s-statefulset-identity](k8s-statefulset-identity/) | [Vì sao pod StatefulSet tạo lại đổi IP nhưng vẫn giữ PVC và tên DNS?](https://heyhieudvt.com/blog/vi-sao-pod-statefulset-tao-lai-doi-ip-nhung-van-giu-pvc-va-ten-dns) | 1.36.4 |
+| [k8s-why-orchestration](k8s-why-orchestration/) | [Kubelet chạy lại container chết, node tắt chỉ Deployment có pod mới](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi) | 1.36.4 |
 
 Repo được sinh tự động từ nguồn bài; sửa ở đây sẽ bị ghi đè.
