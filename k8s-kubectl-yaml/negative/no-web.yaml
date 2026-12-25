@@ -1,0 +1,18 @@
+# Negative: pod api is fixed, but pod web is missing. The grader must exit 1.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  containers:
+    - name: api
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      ports:
+        - name: http
+          containerPort: 80
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

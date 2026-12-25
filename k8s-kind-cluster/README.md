@@ -1,8 +1,8 @@
-# kubectl chọn cụm và danh tính qua current-context trong kubeconfig
+# Kubernetes · Cấp 0 · Bài 3 · Thực hành: Dựng cụm bằng kind và quản lý context trong kubeconfig
 
-Bài viết của lab này: [kubectl chọn cụm và danh tính qua current-context trong kubeconfig](https://heyhieudvt.com/blog/kubectl-chon-cum-va-danh-tinh-qua-current-context-trong-kubeconfig)
+Bài viết của lab này: [Kubernetes · Cấp 0 · Bài 3 · Thực hành: Dựng cụm bằng kind và quản lý context trong kubeconfig](https://heyhieudvt.com/blog/kubectl-chon-cum-va-danh-tinh-qua-current-context-trong-kubeconfig)
 
-Bản ngắn cùng chủ đề: [kind tự chuyển current-context trong kubeconfig khi tạo cụm mới](https://heyhieudvt.com/blog/kind-tu-chuyen-current-context-trong-kubeconfig-khi-tao-cum-moi)
+Bản ngắn cùng chủ đề: [Kubernetes · Cấp 0 · Bài 3: Dựng cụm bằng kind và quản lý context trong kubeconfig](https://heyhieudvt.com/blog/kind-tu-chuyen-current-context-trong-kubeconfig-khi-tao-cum-moi)
 
 ## Chuẩn bị
 

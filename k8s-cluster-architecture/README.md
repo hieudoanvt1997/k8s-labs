@@ -1,8 +1,8 @@
-# Control plane là static pod, còn kubelet là dịch vụ trên node
+# Kubernetes · Cấp 0 · Bài 2 · Thực hành: Các thành phần của một cụm Kubernetes
 
-Bài viết của lab này: [Control plane là static pod, còn kubelet là dịch vụ trên node](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node)
+Bài viết của lab này: [Kubernetes · Cấp 0 · Bài 2 · Thực hành: Các thành phần của một cụm Kubernetes](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node)
 
-Bản ngắn cùng chủ đề: [Control plane là pod trong kube-system, kubelet là dịch vụ trên node](https://heyhieudvt.com/blog/control-plane-la-pod-trong-kube-system-kubelet-la-dich-vu-tren-node)
+Bản ngắn cùng chủ đề: [Kubernetes · Cấp 0 · Bài 2: Các thành phần của một cụm Kubernetes](https://heyhieudvt.com/blog/control-plane-la-pod-trong-kube-system-kubelet-la-dich-vu-tren-node)
 
 ## Chuẩn bị
 

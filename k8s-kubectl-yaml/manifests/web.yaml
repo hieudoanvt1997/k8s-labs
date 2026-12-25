@@ -1,0 +1,22 @@
+# Pod `web`: one nginx container with three labels. web.yaml and web-v2.yaml
+# are the same file before and after one edit: web-v2.yaml drops the line
+# `tier: frontend`. The lab applies both to show what kubectl apply does with
+# a field you delete from the file.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+    tier: frontend
+    track: stable
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

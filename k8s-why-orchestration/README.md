@@ -1,8 +1,8 @@
-# Kubelet chạy lại container chết, node tắt chỉ Deployment có pod mới
+# Kubernetes · Cấp 0 · Bài 1 · Thực hành: Kubernetes giải quyết vấn đề gì so với Docker
 
-Bài viết của lab này: [Kubelet chạy lại container chết, node tắt chỉ Deployment có pod mới](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi)
+Bài viết của lab này: [Kubernetes · Cấp 0 · Bài 1 · Thực hành: Kubernetes giải quyết vấn đề gì so với Docker](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi)
 
-Bản ngắn cùng chủ đề: [Container chết thì kubelet lo, còn node chết thì ai chạy lại pod?](https://heyhieudvt.com/blog/container-chet-thi-kubelet-lo-con-node-chet-thi-ai-chay-lai-pod)
+Bản ngắn cùng chủ đề: [Kubernetes · Cấp 0 · Bài 1: Kubernetes giải quyết vấn đề gì so với Docker](https://heyhieudvt.com/blog/container-chet-thi-kubelet-lo-con-node-chet-thi-ai-chay-lai-pod)
 
 ## Chuẩn bị
 

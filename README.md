@@ -11,7 +11,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-admission-path](k8s-admission-path/) | [ValidatingAdmissionPolicy cho pod: apply Deployment qua, pod bị chặn](https://heyhieudvt.com/blog/validatingadmissionpolicy-cho-pod-apply-deployment-qua-pod-bi-chan) | 1.36.4 |
 | [k8s-blue-green](k8s-blue-green/) | [Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue?](https://heyhieudvt.com/blog/doi-selector-cua-service-sang-green-vi-sao-ket-noi-cu-van-toi-blue) | 1.36.4 |
 | [k8s-canary](k8s-canary/) | [Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi](https://heyhieudvt.com/blog/ti-le-canary-nam-o-endpointslice-ready-khong-co-truong-nao-ghi) | 1.36.4 |
-| [k8s-cluster-architecture](k8s-cluster-architecture/) | [Control plane là static pod, còn kubelet là dịch vụ trên node](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node) | 1.36.4 |
+| [k8s-cluster-architecture](k8s-cluster-architecture/) | [Kubernetes · Cấp 0 · Bài 2 · Thực hành: Các thành phần của một cụm Kubernetes](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node) | 1.36.4 |
 | [k8s-configmap-reload](k8s-configmap-reload/) | [Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file](https://heyhieudvt.com/blog/sua-configmap-khong-lam-deployment-rollout-kubelet-chi-thay-file) | 1.36.4 |
 | [k8s-data-lifetime](k8s-data-lifetime/) | [emptyDir, PVC và filesystem container: dữ liệu mất khi nào?](https://heyhieudvt.com/blog/emptydir-pvc-va-filesystem-container-du-lieu-mat-khi-nao) | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | [kubectl apply trả về rồi, nhưng chưa có gì chạy](https://heyhieudvt.com/blog/kubectl-apply-tra-ve-roi-nhung-chua-co-gi-chay) | 1.36.4 |
@@ -19,7 +19,8 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-graceful-shutdown](k8s-graceful-shutdown/) | [Rollout rơi request vì tín hiệu dừng không chờ kube-proxy gỡ luật](https://heyhieudvt.com/blog/rollout-roi-request-vi-tin-hieu-dung-khong-cho-kube-proxy-go-luat) | 1.36.4 |
 | [k8s-ingress-controller](k8s-ingress-controller/) | [Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến](https://heyhieudvt.com/blog/ingress-chi-la-du-lieu-cho-toi-khi-controller-dung-luat-dinh-tuyen) | 1.36.4 |
 | [k8s-job-backofflimit](k8s-job-backofflimit/) | [Vì sao Job OnFailure chạm backoffLimit lại không còn pod?](https://heyhieudvt.com/blog/vi-sao-job-onfailure-cham-backofflimit-lai-khong-con-pod) | 1.36.4 |
-| [k8s-kind-cluster](k8s-kind-cluster/) | [kubectl chọn cụm và danh tính qua current-context trong kubeconfig](https://heyhieudvt.com/blog/kubectl-chon-cum-va-danh-tinh-qua-current-context-trong-kubeconfig) | 1.36.4 |
+| [k8s-kind-cluster](k8s-kind-cluster/) | [Kubernetes · Cấp 0 · Bài 3 · Thực hành: Dựng cụm bằng kind và quản lý context trong kubeconfig](https://heyhieudvt.com/blog/kubectl-chon-cum-va-danh-tinh-qua-current-context-trong-kubeconfig) | 1.36.4 |
+| [k8s-kubectl-yaml](k8s-kubectl-yaml/) | [Kubernetes · Cấp 0 · Bài 4 · Thực hành: Quản lý object với kubectl create, apply, edit và explain](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-4-thuc-hanh-quan-ly-object-voi-kubectl-create-app) | 1.36.4 |
 | [k8s-labels-selectors](k8s-labels-selectors/) | [Đổi một nhãn và pod rời khỏi controller đang quản nó](https://heyhieudvt.com/blog/doi-mot-nhan-va-pod-roi-khoi-controller-dang-quan-no) | 1.36.4 |
 | [k8s-logs-previous](k8s-logs-previous/) | [kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ](https://heyhieudvt.com/blog/kubectl-logs-previous-chi-lui-mot-lan-chay-vi-kubelet-xoa-log-cu) | 1.36.4 |
 | [k8s-namespace-boundary](k8s-namespace-boundary/) | [Namespace là phạm vi tên, không phải ranh giới mạng](https://heyhieudvt.com/blog/namespace-la-pham-vi-ten-khong-phai-ranh-gioi-mang) | 1.36.4 |
@@ -36,6 +37,6 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-secret-base64](k8s-secret-base64/) | [Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod](https://heyhieudvt.com/blog/secret-chi-la-base64-ba-cua-doc-gia-tri-o-api-etcd-va-trong-pod) | 1.36.4 |
 | [k8s-service-endpoints](k8s-service-endpoints/) | [Pod đổi IP liên tục: vì sao Service vẫn trỏ đúng](https://heyhieudvt.com/blog/pod-doi-ip-lien-tuc-vi-sao-service-van-tro-dung) | 1.36.4 |
 | [k8s-statefulset-identity](k8s-statefulset-identity/) | [Vì sao pod StatefulSet tạo lại đổi IP nhưng vẫn giữ PVC và tên DNS?](https://heyhieudvt.com/blog/vi-sao-pod-statefulset-tao-lai-doi-ip-nhung-van-giu-pvc-va-ten-dns) | 1.36.4 |
-| [k8s-why-orchestration](k8s-why-orchestration/) | [Kubelet chạy lại container chết, node tắt chỉ Deployment có pod mới](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi) | 1.36.4 |
+| [k8s-why-orchestration](k8s-why-orchestration/) | [Kubernetes · Cấp 0 · Bài 1 · Thực hành: Kubernetes giải quyết vấn đề gì so với Docker](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi) | 1.36.4 |
 
 Repo được sinh tự động từ nguồn bài; sửa ở đây sẽ bị ghi đè.
