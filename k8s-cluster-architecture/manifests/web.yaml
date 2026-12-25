@@ -1,0 +1,27 @@
+# Deployment `web`: two nginx pods. Creating it needs three components in a
+# row: the API server stores it, a controller creates the pods, and the
+# scheduler gives each pod a node. The kubelet on that node then starts the
+# container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

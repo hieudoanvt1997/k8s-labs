@@ -11,6 +11,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-admission-path](k8s-admission-path/) | [ValidatingAdmissionPolicy cho pod: apply Deployment qua, pod bị chặn](https://heyhieudvt.com/blog/validatingadmissionpolicy-cho-pod-apply-deployment-qua-pod-bi-chan) | 1.36.4 |
 | [k8s-blue-green](k8s-blue-green/) | [Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue?](https://heyhieudvt.com/blog/doi-selector-cua-service-sang-green-vi-sao-ket-noi-cu-van-toi-blue) | 1.36.4 |
 | [k8s-canary](k8s-canary/) | [Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi](https://heyhieudvt.com/blog/ti-le-canary-nam-o-endpointslice-ready-khong-co-truong-nao-ghi) | 1.36.4 |
+| [k8s-cluster-architecture](k8s-cluster-architecture/) | [Control plane là static pod, còn kubelet là dịch vụ trên node](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node) | 1.36.4 |
 | [k8s-configmap-reload](k8s-configmap-reload/) | [Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file](https://heyhieudvt.com/blog/sua-configmap-khong-lam-deployment-rollout-kubelet-chi-thay-file) | 1.36.4 |
 | [k8s-data-lifetime](k8s-data-lifetime/) | [emptyDir, PVC và filesystem container: dữ liệu mất khi nào?](https://heyhieudvt.com/blog/emptydir-pvc-va-filesystem-container-du-lieu-mat-khi-nao) | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | [kubectl apply trả về rồi, nhưng chưa có gì chạy](https://heyhieudvt.com/blog/kubectl-apply-tra-ve-roi-nhung-chua-co-gi-chay) | 1.36.4 |

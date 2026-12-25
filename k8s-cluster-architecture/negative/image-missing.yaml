@@ -1,0 +1,24 @@
+# Negative: the scheduler gives every pod a node, but the image digest does not
+# exist, so the kubelet on that node cannot start the container. The pods have
+# a node and are never Ready. The grader must exit 3.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
