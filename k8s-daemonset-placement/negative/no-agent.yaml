@@ -1,0 +1,26 @@
+# Negative: there is a DaemonSet, but not node-agent. The grader must exit 1.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: other-agent
+spec:
+  selector:
+    matchLabels:
+      app: other-agent
+  template:
+    metadata:
+      labels:
+        app: other-agent
+    spec:
+      terminationGracePeriodSeconds: 5
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: agent
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

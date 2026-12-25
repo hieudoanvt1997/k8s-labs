@@ -1,0 +1,20 @@
+# A plain pod, created directly (no controller). Its nodeSelector matches
+# the hostname label of lab-worker2 only, so lab-worker2 is the one node
+# the scheduler may pick for it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pinned
+  labels:
+    app: pinned
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  terminationGracePeriodSeconds: 5
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

@@ -1,0 +1,24 @@
+# Negative: node-agent as first written, without a toleration for the
+# control plane taint, so lab-control-plane gets no pod. The grader must
+# exit 2.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+spec:
+  selector:
+    matchLabels:
+      app: node-agent
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: agent
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

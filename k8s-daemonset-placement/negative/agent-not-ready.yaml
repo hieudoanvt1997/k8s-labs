@@ -1,0 +1,33 @@
+# Negative: node-agent tolerates the control plane taint, so every node gets
+# a pod, but no pod ever becomes ready: the readiness probe checks port 81,
+# where nginx does not listen. The grader must exit 3.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+spec:
+  selector:
+    matchLabels:
+      app: node-agent
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      terminationGracePeriodSeconds: 5
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: agent
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          # nginx listens on port 80 only, so this probe never passes.
+          readinessProbe:
+            tcpSocket:
+              port: 81
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
