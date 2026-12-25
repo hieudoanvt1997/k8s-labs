@@ -19,6 +19,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-graceful-shutdown](k8s-graceful-shutdown/) | [Rollout rơi request vì tín hiệu dừng không chờ kube-proxy gỡ luật](https://heyhieudvt.com/blog/rollout-roi-request-vi-tin-hieu-dung-khong-cho-kube-proxy-go-luat) | 1.36.4 |
 | [k8s-ingress-controller](k8s-ingress-controller/) | [Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến](https://heyhieudvt.com/blog/ingress-chi-la-du-lieu-cho-toi-khi-controller-dung-luat-dinh-tuyen) | 1.36.4 |
 | [k8s-job-backofflimit](k8s-job-backofflimit/) | [Vì sao Job OnFailure chạm backoffLimit lại không còn pod?](https://heyhieudvt.com/blog/vi-sao-job-onfailure-cham-backofflimit-lai-khong-con-pod) | 1.36.4 |
+| [k8s-kind-cluster](k8s-kind-cluster/) | [kubectl chọn cụm và danh tính qua current-context trong kubeconfig](https://heyhieudvt.com/blog/kubectl-chon-cum-va-danh-tinh-qua-current-context-trong-kubeconfig) | 1.36.4 |
 | [k8s-labels-selectors](k8s-labels-selectors/) | [Đổi một nhãn và pod rời khỏi controller đang quản nó](https://heyhieudvt.com/blog/doi-mot-nhan-va-pod-roi-khoi-controller-dang-quan-no) | 1.36.4 |
 | [k8s-logs-previous](k8s-logs-previous/) | [kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ](https://heyhieudvt.com/blog/kubectl-logs-previous-chi-lui-mot-lan-chay-vi-kubelet-xoa-log-cu) | 1.36.4 |
 | [k8s-namespace-boundary](k8s-namespace-boundary/) | [Namespace là phạm vi tên, không phải ranh giới mạng](https://heyhieudvt.com/blog/namespace-la-pham-vi-ten-khong-phai-ranh-gioi-mang) | 1.36.4 |

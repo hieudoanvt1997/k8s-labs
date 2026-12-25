@@ -1,0 +1,19 @@
+# Pod `web`: one nginx container. The file names no cluster and no
+# namespace: kubectl sends it to the cluster of the current context in the
+# kubeconfig, and into the namespace that context names (`default` if none).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

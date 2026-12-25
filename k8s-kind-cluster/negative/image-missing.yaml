@@ -1,0 +1,16 @@
+# Negative: pod `web` lands on a node of cluster `lab`, but the image digest
+# does not exist, so the container never starts. The grader must exit 3.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
