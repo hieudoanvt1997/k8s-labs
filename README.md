@@ -16,6 +16,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-data-lifetime](k8s-data-lifetime/) | [emptyDir, PVC và filesystem container: dữ liệu mất khi nào?](https://heyhieudvt.com/blog/emptydir-pvc-va-filesystem-container-du-lieu-mat-khi-nao) | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | [kubectl apply trả về rồi, nhưng chưa có gì chạy](https://heyhieudvt.com/blog/kubectl-apply-tra-ve-roi-nhung-chua-co-gi-chay) | 1.36.4 |
 | [k8s-env-vs-volume](k8s-env-vs-volume/) | [Vì sao sửa ConfigMap chỉ cập nhật volume mà bỏ qua env và subPath?](https://heyhieudvt.com/blog/vi-sao-sua-configmap-chi-cap-nhat-volume-ma-bo-qua-env-va-subpath) | 1.36.4 |
+| [k8s-first-pod](k8s-first-pod/) | [Kubernetes · Cấp 0 · Bài 5 · Thực hành: Thao tác với pod bằng kubectl logs, exec và delete](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-5-thuc-hanh-thao-tac-voi-pod-bang-kubectl-logs-ex) | 1.36.4 |
 | [k8s-graceful-shutdown](k8s-graceful-shutdown/) | [Rollout rơi request vì tín hiệu dừng không chờ kube-proxy gỡ luật](https://heyhieudvt.com/blog/rollout-roi-request-vi-tin-hieu-dung-khong-cho-kube-proxy-go-luat) | 1.36.4 |
 | [k8s-ingress-controller](k8s-ingress-controller/) | [Ingress chỉ là dữ liệu cho tới khi controller dựng luật định tuyến](https://heyhieudvt.com/blog/ingress-chi-la-du-lieu-cho-toi-khi-controller-dung-luat-dinh-tuyen) | 1.36.4 |
 | [k8s-job-backofflimit](k8s-job-backofflimit/) | [Vì sao Job OnFailure chạm backoffLimit lại không còn pod?](https://heyhieudvt.com/blog/vi-sao-job-onfailure-cham-backofflimit-lai-khong-con-pod) | 1.36.4 |

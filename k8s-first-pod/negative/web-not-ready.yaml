@@ -1,0 +1,21 @@
+# Negative: pod web exists and nginx runs, but the pod never becomes Ready:
+# its readiness probe checks port 81, where nothing listens. The grader must
+# exit 2.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      readinessProbe:
+        tcpSocket:
+          port: 81
+        periodSeconds: 2
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

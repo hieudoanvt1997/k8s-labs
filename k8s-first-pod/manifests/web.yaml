@@ -1,0 +1,20 @@
+# Pod `web`: one nginx container, created directly (no Deployment, no owner).
+# nginx writes its access log to stdout and its error log to stderr, so every
+# request and every notice shows up in `kubectl logs web`. The image has curl,
+# which the lab runs inside the container with `kubectl exec`.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      ports:
+        - containerPort: 80
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
