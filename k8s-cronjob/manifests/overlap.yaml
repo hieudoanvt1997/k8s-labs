@@ -1,0 +1,136 @@
+# Four CronJobs with the same schedule and the same work. The schedule fires
+# every minute, but one run takes 85 seconds, so each run is still going when
+# the next scheduled time comes. Only two fields differ between them:
+#
+#   allow            concurrencyPolicy: Allow (the default)
+#   forbid           concurrencyPolicy: Forbid
+#   forbid-deadline  concurrencyPolicy: Forbid, startingDeadlineSeconds: 15
+#   replace          concurrencyPolicy: Replace
+#
+# The label cronjob=<name> on the Jobs and pods makes them easy to select.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: allow
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Allow
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: allow
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: allow
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 5
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              # One run: print a line, then work for 85 seconds.
+              command:
+                - sh
+                - -c
+                - "echo work started; sleep 85"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: forbid
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: forbid
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: forbid
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 5
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo work started; sleep 85"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: forbid-deadline
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  # A run that cannot start within 15 seconds of its scheduled time is skipped.
+  startingDeadlineSeconds: 15
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: forbid-deadline
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: forbid-deadline
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 5
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo work started; sleep 85"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: replace
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Replace
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: replace
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: replace
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 5
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo work started; sleep 85"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi

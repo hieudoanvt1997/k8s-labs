@@ -13,6 +13,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-canary](k8s-canary/) | [Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi](https://heyhieudvt.com/blog/ti-le-canary-nam-o-endpointslice-ready-khong-co-truong-nao-ghi) | 1.36.4 |
 | [k8s-cluster-architecture](k8s-cluster-architecture/) | [Kubernetes · Cấp 0 · Bài 2 · Thực hành: Các thành phần của một cụm Kubernetes](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node) | 1.36.4 |
 | [k8s-configmap-reload](k8s-configmap-reload/) | [Sửa ConfigMap không làm Deployment rollout, kubelet chỉ thay file](https://heyhieudvt.com/blog/sua-configmap-khong-lam-deployment-rollout-kubelet-chi-thay-file) | 1.36.4 |
+| [k8s-cronjob](k8s-cronjob/) | [Kubernetes · Cấp 1 · Bài 3 · Thực hành: CronJob khi lần chạy trước chưa xong và khi lỡ lịch](https://heyhieudvt.com/blog/kubernetes-cap-1-bai-3-thuc-hanh-cronjob-khi-lan-chay-truoc-chua-xong) | 1.36.4 |
 | [k8s-data-lifetime](k8s-data-lifetime/) | [emptyDir, PVC và filesystem container: dữ liệu mất khi nào?](https://heyhieudvt.com/blog/emptydir-pvc-va-filesystem-container-du-lieu-mat-khi-nao) | 1.36.4 |
 | [k8s-deployment-basics](k8s-deployment-basics/) | [kubectl apply trả về rồi, nhưng chưa có gì chạy](https://heyhieudvt.com/blog/kubectl-apply-tra-ve-roi-nhung-chua-co-gi-chay) | 1.36.4 |
 | [k8s-env-vs-volume](k8s-env-vs-volume/) | [Vì sao sửa ConfigMap chỉ cập nhật volume mà bỏ qua env và subPath?](https://heyhieudvt.com/blog/vi-sao-sua-configmap-chi-cap-nhat-volume-ma-bo-qua-env-va-subpath) | 1.36.4 |

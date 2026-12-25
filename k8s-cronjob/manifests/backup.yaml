@@ -1,0 +1,33 @@
+# The exercise: CronJob backup runs every minute, but one run takes 85
+# seconds. As written, a new run starts while the previous one is still going,
+# and nothing stops a run that starts late.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Allow
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: backup
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: backup
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 5
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo backup started; sleep 85"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi

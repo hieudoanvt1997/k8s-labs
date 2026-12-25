@@ -1,0 +1,21 @@
+# Negative: backup as first written, with concurrencyPolicy Allow, so a new
+# run starts while the last one is still going. The grader must exit 2.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Allow
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo backup started; sleep 85"

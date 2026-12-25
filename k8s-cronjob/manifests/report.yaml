@@ -1,0 +1,65 @@
+# Two CronJobs that are created suspended, so they miss every scheduled time
+# until spec.suspend becomes false. A run is short: print one line and exit.
+#
+#   report           no startingDeadlineSeconds
+#   report-deadline  startingDeadlineSeconds: 15
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report
+spec:
+  schedule: "* * * * *"
+  suspend: true
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: report
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: report
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo report done"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report-deadline
+spec:
+  schedule: "* * * * *"
+  suspend: true
+  startingDeadlineSeconds: 15
+  jobTemplate:
+    metadata:
+      labels:
+        cronjob: report-deadline
+    spec:
+      template:
+        metadata:
+          labels:
+            cronjob: report-deadline
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo report done"
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi

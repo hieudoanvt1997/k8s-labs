@@ -1,0 +1,22 @@
+# Negative: backup forbids overlapping runs but has no startingDeadlineSeconds,
+# so a blocked run still starts as soon as the last one ends, however late.
+# The grader must exit 3.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: work
+              image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+              command:
+                - sh
+                - -c
+                - "echo backup started; sleep 85"
