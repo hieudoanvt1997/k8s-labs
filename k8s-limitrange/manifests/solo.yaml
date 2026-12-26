@@ -1,0 +1,12 @@
+# Pod solo, created AFTER the LimitRange. Same container as Deployment web:
+# no resources in the manifest.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: solo
+  labels:
+    app: solo
+spec:
+  containers:
+    - name: nginx
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

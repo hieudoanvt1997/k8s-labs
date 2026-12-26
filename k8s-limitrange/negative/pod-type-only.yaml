@@ -1,0 +1,38 @@
+# Negative case 'pod-type-only': validation must exit 1.
+# The LimitRange caps the whole pod (type: Pod) instead of each container.
+# A Pod item has no defaults, so a container that declares nothing gets
+# nothing filled in. The Deployment declares its own values, so it still runs.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: team-defaults
+spec:
+  limits:
+    - type: Pod
+      max:
+        cpu: "1"
+        memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi

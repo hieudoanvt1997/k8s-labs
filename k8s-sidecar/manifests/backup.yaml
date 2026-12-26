@@ -1,0 +1,55 @@
+# Job backup: a backup step and a log shipper that follows its log file.
+#
+#   log-shipper  prints every line of /logs/backup.log as it is written;
+#                it never exits on its own, and tail runs as PID 1 with no
+#                signal handler, so it ignores the stop signal too
+#   backup       writes three steps to /logs/backup.log, then exits 0
+#
+# Both mount the emptyDir logs. The Job is done when backup has exited 0
+# and the pod has become Succeeded.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backup
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: log-shipper
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              touch /logs/backup.log
+              exec tail -n +1 -F /logs/backup.log
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+        - name: backup
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              for i in 1 2 3; do
+                echo "backup: step $i of 3" | tee -a /logs/backup.log
+                sleep 1
+              done
+              echo "backup: done" | tee -a /logs/backup.log
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: logs
+          emptyDir: {}

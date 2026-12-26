@@ -1,0 +1,56 @@
+# Job report-plain: the proxy is a second container in spec.containers.
+#
+#   proxy  stand-in for a local proxy (nginx); it waits 5 s before it
+#          listens on port 80, like a proxy that loads its config first
+#   app    asks the proxy at http://localhost/ once a second and prints
+#          each try; exits 0 as soon as the proxy answers
+#
+# The kubelet starts both containers without waiting for either of them, so
+# app tries before proxy listens. After app exits 0, proxy keeps running,
+# so the pod stays Running and the Job never completes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-plain
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: proxy
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              echo "proxy: starting, will listen in 5s"
+              sleep 5
+              echo "proxy: listening on port 80"
+              exec nginx -g "daemon off;"
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+        - name: app
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 30); do
+                if curl -sf -o /dev/null http://localhost/; then
+                  echo "app: try $i, proxy answered, report done"
+                  exit 0
+                fi
+                echo "app: try $i, proxy not reachable"
+                sleep 1
+              done
+              echo "app: proxy never answered, exiting 1" >&2
+              exit 1
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

@@ -26,6 +26,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-kind-cluster](k8s-kind-cluster/) | [Kubernetes · Cấp 0 · Bài 3 · Thực hành: Dựng cụm bằng kind và quản lý context trong kubeconfig](https://heyhieudvt.com/blog/kubectl-chon-cum-va-danh-tinh-qua-current-context-trong-kubeconfig) | 1.36.4 |
 | [k8s-kubectl-yaml](k8s-kubectl-yaml/) | [Kubernetes · Cấp 0 · Bài 4 · Thực hành: Quản lý object với kubectl create, apply, edit và explain](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-4-thuc-hanh-quan-ly-object-voi-kubectl-create-app) | 1.36.4 |
 | [k8s-labels-selectors](k8s-labels-selectors/) | [Đổi một nhãn và pod rời khỏi controller đang quản nó](https://heyhieudvt.com/blog/doi-mot-nhan-va-pod-roi-khoi-controller-dang-quan-no) | 1.36.4 |
+| [k8s-limitrange](k8s-limitrange/) | [Kubernetes · Cấp 1 · Bài 11 · Thực hành: Đặt requests và limits mặc định cho pod bằng LimitRange](https://heyhieudvt.com/blog/kubernetes-cap-1-bai-11-thuc-hanh-dat-requests-va-limits-mac-dinh-cho) | 1.36.4 |
 | [k8s-logs-previous](k8s-logs-previous/) | [kubectl logs --previous chỉ lùi một lần chạy vì kubelet xoá log cũ](https://heyhieudvt.com/blog/kubectl-logs-previous-chi-lui-mot-lan-chay-vi-kubelet-xoa-log-cu) | 1.36.4 |
 | [k8s-namespace-boundary](k8s-namespace-boundary/) | [Namespace là phạm vi tên, không phải ranh giới mạng](https://heyhieudvt.com/blog/namespace-la-pham-vi-ten-khong-phai-ranh-gioi-mang) | 1.36.4 |
 | [k8s-pod-security-baseline](k8s-pod-security-baseline/) | [Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server](https://heyhieudvt.com/blog/pod-security-admission-cuong-che-bon-thiet-lap-bao-mat-tai-tang-api-server) | 1.36.4 |
@@ -40,6 +41,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-rollout-undo](k8s-rollout-undo/) | [Vì sao kubectl rollout undo cấp revision mới thay vì về số cũ?](https://heyhieudvt.com/blog/vi-sao-kubectl-rollout-undo-cap-revision-moi-thay-vi-ve-so-cu) | 1.36.4 |
 | [k8s-secret-base64](k8s-secret-base64/) | [Secret chỉ là base64: ba cửa đọc giá trị ở API, etcd và trong pod](https://heyhieudvt.com/blog/secret-chi-la-base64-ba-cua-doc-gia-tri-o-api-etcd-va-trong-pod) | 1.36.4 |
 | [k8s-service-endpoints](k8s-service-endpoints/) | [Pod đổi IP liên tục: vì sao Service vẫn trỏ đúng](https://heyhieudvt.com/blog/pod-doi-ip-lien-tuc-vi-sao-service-van-tro-dung) | 1.36.4 |
+| [k8s-sidecar](k8s-sidecar/) | [Kubernetes · Cấp 1 · Bài 6 · Thực hành: Sidecar container và vòng đời của pod trong Job](https://heyhieudvt.com/blog/kubernetes-cap-1-bai-6-thuc-hanh-sidecar-container-va-vong-doi-cua-pod) | 1.36.4 |
 | [k8s-statefulset-identity](k8s-statefulset-identity/) | [Vì sao pod StatefulSet tạo lại đổi IP nhưng vẫn giữ PVC và tên DNS?](https://heyhieudvt.com/blog/vi-sao-pod-statefulset-tao-lai-doi-ip-nhung-van-giu-pvc-va-ten-dns) | 1.36.4 |
 | [k8s-why-orchestration](k8s-why-orchestration/) | [Kubernetes · Cấp 0 · Bài 1 · Thực hành: Kubernetes giải quyết vấn đề gì so với Docker](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi) | 1.36.4 |
 

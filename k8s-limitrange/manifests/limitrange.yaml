@@ -1,0 +1,19 @@
+# Defaults for the team namespace. When a pod is created, every container
+# field left empty gets a value: defaultRequest goes into requests, default
+# goes into limits. max is a ceiling for each container on its own.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: team-defaults
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 64Mi
+      default:
+        cpu: 200m
+        memory: 128Mi
+      max:
+        cpu: 500m
+        memory: 256Mi

@@ -1,0 +1,63 @@
+# Job report-sidecar: the same proxy and app, with proxy as a sidecar.
+#
+#   proxy  listed in initContainers with restartPolicy: Always, which makes
+#          it a sidecar: the kubelet starts it first and keeps it running
+#          next to the main containers
+#   app    the same script, the only container in spec.containers
+#
+# The kubelet starts app only after the startup probe of proxy succeeds,
+# so app finds proxy listening on its first try. When app exits 0, the
+# kubelet stops proxy, the pod becomes Succeeded and the Job completes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-sidecar
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: proxy
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          restartPolicy: Always
+          startupProbe:
+            tcpSocket:
+              port: 80
+            periodSeconds: 1
+            failureThreshold: 30
+          command:
+            - sh
+            - -c
+            - |
+              echo "proxy: starting, will listen in 5s"
+              sleep 5
+              echo "proxy: listening on port 80"
+              exec nginx -g "daemon off;"
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      containers:
+        - name: app
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 30); do
+                if curl -sf -o /dev/null http://localhost/; then
+                  echo "app: try $i, proxy answered, report done"
+                  exit 0
+                fi
+                echo "app: try $i, proxy not reachable"
+                sleep 1
+              done
+              echo "app: proxy never answered, exiting 1" >&2
+              exit 1
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

@@ -1,0 +1,16 @@
+# Pod api asks for 300m CPU to be scheduled, and sets no limit on purpose.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  containers:
+    - name: api
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 300m
+        limits:
+          cpu: 500m

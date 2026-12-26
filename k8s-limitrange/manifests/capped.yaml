@@ -1,0 +1,15 @@
+# Pod capped declares limits only, no requests.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: capped
+  labels:
+    app: capped
+spec:
+  containers:
+    - name: nginx
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        limits:
+          cpu: 400m
+          memory: 192Mi

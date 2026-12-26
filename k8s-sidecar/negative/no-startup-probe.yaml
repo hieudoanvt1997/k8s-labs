@@ -1,0 +1,100 @@
+# Negative: proxy is a sidecar but has no startup probe, so the kubelet
+# starts app as soon as proxy runs, before proxy listens. app exits 1 and
+# is restarted; the Job still completes. The grader must exit 4.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-sidecar
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: proxy
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          restartPolicy: Always
+          command:
+            - sh
+            - -c
+            - |
+              echo "proxy: starting, will listen in 5s"
+              sleep 5
+              echo "proxy: listening on port 80"
+              exec nginx -g "daemon off;"
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      containers:
+        - name: app
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 30); do
+                if curl -sf -o /dev/null http://localhost/; then
+                  echo "app: try $i, proxy answered, report done"
+                  exit 0
+                fi
+                echo "app: try $i, proxy not reachable"
+                sleep 1
+              done
+              echo "app: proxy never answered, exiting 1" >&2
+              exit 1
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backup
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: log-shipper
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          restartPolicy: Always
+          command:
+            - sh
+            - -c
+            - |
+              touch /logs/backup.log
+              exec tail -n +1 -F /logs/backup.log
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      containers:
+        - name: backup
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              for i in 1 2 3; do
+                echo "backup: step $i of 3" | tee -a /logs/backup.log
+                sleep 1
+              done
+              echo "backup: done" | tee -a /logs/backup.log
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: logs
+          emptyDir: {}
