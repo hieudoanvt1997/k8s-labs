@@ -1,0 +1,40 @@
+# Service db and a stand-in database (nginx) behind it.
+#
+# Creating the Service is what the init container wait-db of web waits for:
+# from then on the name db resolves to the ClusterIP of this Service in the
+# namespace lab, and the next attempt of wait-db exits 0.
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: db
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi

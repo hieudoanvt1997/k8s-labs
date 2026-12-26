@@ -1,0 +1,100 @@
+# Negative: db exists, so both init containers of web exit 0, but nginx
+# never becomes ready: the readiness probe checks port 81, where nginx does
+# not listen. The grader must exit 3.
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: db
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: wait-db
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              echo "wait-db: looking up db"
+              if ! getent ahostsv4 db >/dev/null; then
+                echo "wait-db: db does not resolve, exiting 1" >&2
+                exit 1
+              fi
+              echo "wait-db: db resolves"
+        - name: write-page
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              sleep 2
+              echo "page written by the init container write-page" > /page/index.html
+              echo "write-page: wrote /page/index.html"
+          volumeMounts:
+            - name: page
+              mountPath: /page
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 81
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - name: page
+              mountPath: /usr/share/nginx/html
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+      volumes:
+        - name: page
+          emptyDir: {}

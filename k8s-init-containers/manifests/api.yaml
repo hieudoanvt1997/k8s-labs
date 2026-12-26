@@ -1,0 +1,51 @@
+# Deployment api: one init container that waits, in a loop, until the name
+# of the database resolves, then the main container nginx.
+#
+#   wait-db  retries every 2 seconds and never exits while the name does
+#            not resolve, so the kubelet never restarts it
+#   api      nginx; created only after wait-db has exited 0
+#
+# The name in the loop is <service>.<namespace>: db.database is the Service
+# db in the namespace database.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: wait-db
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          command:
+            - sh
+            - -c
+            - |
+              until getent ahostsv4 db.database >/dev/null; do
+                echo "wait-db: db.database does not resolve yet, retrying in 2s"
+                sleep 2
+              done
+              echo "wait-db: db.database resolves"
+      containers:
+        - name: api
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
