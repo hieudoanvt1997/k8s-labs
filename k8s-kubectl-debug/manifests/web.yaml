@@ -1,0 +1,29 @@
+# Pod web stands in for an app built FROM scratch: the image holds one Go
+# binary, /whoami, plus CA certificates and time zone data. There is no
+# shell, no ls, no cat, so kubectl exec has no program to look around with.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: traefik/whoami@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+      # whoami answers every HTTP request with the pod's hostname and IPs.
+      args:
+        - --port
+        - "8080"
+      ports:
+        - containerPort: 8080
+      # Run the app as a user other than root, like most production images.
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+      readinessProbe:
+        tcpSocket:
+          port: 8080
+        initialDelaySeconds: 1
+        periodSeconds: 2

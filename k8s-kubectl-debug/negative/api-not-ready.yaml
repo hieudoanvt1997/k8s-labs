@@ -1,0 +1,40 @@
+# Negative case 'api-not-ready': validation must exit 1.
+# The readiness probe checks port 8080 while the app listens on 9090, so pod
+# api runs and never becomes Ready.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-conf
+data:
+  settings.yaml: |
+    upstream: http://payments:8080
+    timeout: 3s
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: server
+      image: traefik/whoami@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+      args:
+        - --port
+        - "9090"
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+      readinessProbe:
+        tcpSocket:
+          port: 8080
+        periodSeconds: 2
+      volumeMounts:
+        - name: conf
+          mountPath: /etc/api
+  volumes:
+    - name: conf
+      configMap:
+        name: api-conf
