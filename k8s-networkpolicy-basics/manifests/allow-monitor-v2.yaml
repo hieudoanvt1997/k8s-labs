@@ -1,0 +1,25 @@
+# NetworkPolicy allow-monitor: pods app=monitor may open connections to
+# pods app=api on port 8080.
+#
+# A second policy that selects the same pods adds its rules to the rules of
+# allow-frontend: a connection gets through if ANY rule of ANY policy
+# selecting the pod allows it. There is no deny rule to write; whatever no
+# rule allows stays blocked.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-monitor
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: monitor
+      ports:
+        - port: 8080
+        - port: 80

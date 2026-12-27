@@ -1,0 +1,15 @@
+# Pod used to call Service web from inside the cluster. It runs on
+# lab-worker2, away from the web pod. The nginx image ships curl, so no
+# second image has to be pinned.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  labels:
+    app: client
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

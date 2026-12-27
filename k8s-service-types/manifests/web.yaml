@@ -1,0 +1,51 @@
+# App web: one nginx pod that answers every request with two facts,
+#   pod=<pod name> client=<source address of the packet, as nginx sees it>
+# so each call shows which pod answered and whose address the packet carried
+# when it reached the pod.
+#
+# The pod is pinned to node lab-worker. lab-worker2 and lab-control-plane run
+# no web pod, so a call that enters the cluster on them has to cross nodes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-conf
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        default_type text/plain;
+        return 200 "pod=$hostname client=$remote_addr\n";
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: lab-worker
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: conf
+          configMap:
+            name: web-conf

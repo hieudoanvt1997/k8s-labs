@@ -1,0 +1,168 @@
+# Negative case 'allow-all': validation must exit 1.
+# Same pods and the same two policies as the end of the lab, plus a third
+# policy that selects app=api with one empty ingress rule. An empty rule
+# matches every source on every port, and policies add up, so batch gets
+# through again. Policies cannot take a path away from another policy.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-conf
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        default_type text/plain;
+        return 200 "ok app\n";
+      }
+    }
+    server {
+      listen 8080;
+      location / {
+        default_type text/plain;
+        return 200 "ok metrics\n";
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: lab-worker
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: conf
+          configMap:
+            name: api-conf
+---
+# Service api: one name for both ports. A NetworkPolicy never sees this
+# Service: kube-proxy rewrites the destination to the pod IP first, and the
+# network plugin checks the packet against the pod and its port.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+    - name: metrics
+      port: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: monitor
+  labels:
+    app: monitor
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  labels:
+    app: batch
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - port: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-monitor
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: monitor
+      ports:
+        - port: 8080
+        - port: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - {}

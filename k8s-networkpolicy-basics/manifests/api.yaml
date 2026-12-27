@@ -1,0 +1,85 @@
+# App api: one nginx pod with two ports.
+#   port 80    the app itself, answers "ok app"
+#   port 8080  a metrics page, answers "ok metrics"
+# Each call in the lab prints the body, so a reply shows which port answered.
+#
+# The pod is pinned to node lab-worker; the three caller pods run on
+# lab-worker2, so every call crosses from one node to the other.
+#
+# The readiness probe comes from the kubelet on lab-worker. It keeps passing
+# after a NetworkPolicy selects the pod: connections from the pod's own node
+# are always allowed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-conf
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        default_type text/plain;
+        return 200 "ok app\n";
+      }
+    }
+    server {
+      listen 8080;
+      location / {
+        default_type text/plain;
+        return 200 "ok metrics\n";
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: lab-worker
+      containers:
+        - name: nginx
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: conf
+          configMap:
+            name: api-conf
+---
+# Service api: one name for both ports. A NetworkPolicy never sees this
+# Service: kube-proxy rewrites the destination to the pod IP first, and the
+# network plugin checks the packet against the pod and its port.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+    - name: metrics
+      port: 8080

@@ -1,0 +1,46 @@
+# Three pods that call Service api. They differ only in the label app,
+# which is what a NetworkPolicy reads to tell callers apart:
+#   frontend  the web front end, needs port 80
+#   monitor   the metrics collector, needs port 8080
+#   batch     a batch job that should not reach api at all
+#
+# All three run on lab-worker2. The nginx image ships curl, so no second
+# image has to be pinned; nginx itself just keeps the container running.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: monitor
+  labels:
+    app: monitor
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  labels:
+    app: batch
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: client
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

@@ -1,0 +1,27 @@
+# NetworkPolicy allow-frontend: pods app=frontend may open connections to
+# pods app=api on port 80.
+#
+# Written to let one caller in, it also shuts every other caller out. The
+# moment a policy with policyTypes Ingress selects a pod, that pod is
+# isolated for ingress: only connections that some rule of some policy
+# selecting it allows get through (plus connections from its own node).
+#
+# The API server only stores this object. The network plugin enforces it;
+# on kind that is kindnetd.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - port: 80
