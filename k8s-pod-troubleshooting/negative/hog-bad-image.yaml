@@ -1,0 +1,34 @@
+# Negative case 'hog-bad-image': validation must exit 2.
+# memory-hog names an image tag that does not exist, so it never starts.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-hog
+  labels:
+    app: memory-hog
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: nginx:1.27-alpne
+      # tail keeps a line with no newline in memory until the input ends, so
+      # it holds all 100 MiB from head at once. /tmp/loaded marks the end of
+      # the load; the readiness probe waits for it.
+      command:
+        - sh
+        - -c
+        - head -c 100M /dev/zero | tail > /dev/null && echo "loaded 100 MiB" && touch /tmp/loaded && exec sleep infinity
+      readinessProbe:
+        exec:
+          command:
+            - test
+            - -f
+            - /tmp/loaded
+        periodSeconds: 2
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi

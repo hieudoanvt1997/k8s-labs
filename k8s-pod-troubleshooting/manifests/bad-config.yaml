@@ -1,0 +1,21 @@
+# Pod bad-config stands in for an app that reads its config file at start
+# and exits with code 1 when the file is missing. Nothing mounts the file,
+# so every run stops a moment after it starts.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-config
+  labels:
+    app: bad-config
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      command:
+        - sh
+        - -c
+        - |
+          echo "reading /etc/app/app.conf"
+          cat /etc/app/app.conf || exit 1
+          exec nginx -g 'daemon off;'

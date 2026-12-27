@@ -1,0 +1,15 @@
+# Pod wrong-image names an image tag with a typo ("alpne" for "alpine").
+# The scheduler places the pod; the kubelet on that node asks the registry
+# for the image, which answers that the tag does not exist.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: wrong-image
+  labels:
+    app: wrong-image
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: web
+      # The tag that exists is 1.27-alpine.
+      image: nginx:1.27-alpne

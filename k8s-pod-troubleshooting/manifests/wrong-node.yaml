@@ -1,0 +1,17 @@
+# Pod wrong-node asks for a node label that no node of the cluster has.
+# The scheduler finds no node for it, so no kubelet ever hears of the pod
+# and no container is created.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: wrong-node
+  labels:
+    app: wrong-node
+spec:
+  # No node carries disktype=ssd.
+  nodeSelector:
+    disktype: ssd
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
