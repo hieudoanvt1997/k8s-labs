@@ -1,0 +1,40 @@
+# Negative case 'api-not-ready': validation must exit 1.
+# Pod api has the downwardAPI volume and label canary, but its readiness
+# probe never passes, so the pod never becomes Ready.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels:
+    app: api
+    track: canary
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+      command:
+        - sleep
+        - 1d
+      env:
+        - name: TRACK
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['track']
+      readinessProbe:
+        exec:
+          command:
+            - test
+            - -f
+            - /tmp/ready
+        periodSeconds: 2
+      volumeMounts:
+        - name: podinfo
+          mountPath: /etc/podinfo
+  volumes:
+    - name: podinfo
+      downwardAPI:
+        items:
+          - path: labels
+            fieldRef:
+              fieldPath: metadata.labels

@@ -1,0 +1,32 @@
+# Negative case 'api-stable': validation must exit 3.
+# Pod api has the downwardAPI volume, but its label is still track=stable.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels:
+    app: api
+    track: stable
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+      command:
+        - sleep
+        - 1d
+      env:
+        - name: TRACK
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['track']
+      volumeMounts:
+        - name: podinfo
+          mountPath: /etc/podinfo
+  volumes:
+    - name: podinfo
+      downwardAPI:
+        items:
+          - path: labels
+            fieldRef:
+              fieldPath: metadata.labels

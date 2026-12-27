@@ -1,0 +1,41 @@
+# Pod web has two volumes of its own, and the API server adds a third
+# (kube-api-access-*, a projected volume) when the pod is created.
+#   cache    emptyDir: an empty directory; whatever the container writes.
+#   podinfo  downwardAPI: the kubelet writes the pod's own labels into a file.
+# The same label also reaches the container as the environment variable TRACK.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+    track: stable
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+      command:
+        - sleep
+        - 1d
+      env:
+        # Read once, when the kubelet creates the container.
+        - name: TRACK
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['track']
+      volumeMounts:
+        - name: cache
+          mountPath: /cache
+        - name: podinfo
+          mountPath: /etc/podinfo
+  volumes:
+    - name: cache
+      emptyDir: {}
+    # Rewritten by the kubelet whenever the labels of the pod change.
+    - name: podinfo
+      downwardAPI:
+        items:
+          - path: labels
+            fieldRef:
+              fieldPath: metadata.labels
