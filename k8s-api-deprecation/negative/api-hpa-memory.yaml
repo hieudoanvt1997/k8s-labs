@@ -1,0 +1,21 @@
+# Negative case 'api-hpa-memory': validation must exit 3.
+# A valid autoscaling/v2 HPA for the Deployment api, but the CPU target was
+# replaced by a memory target while rewriting the old manifest.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: AverageValue
+          averageValue: 64Mi

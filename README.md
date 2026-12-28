@@ -9,6 +9,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 |---|---|---|
 | [k8s-actor-chain](k8s-actor-chain/) | [Thành phần nào làm việc gì: khi hỏng thì đọc log ở đâu](https://heyhieudvt.com/blog/ai-lam-viec-gi-va-khi-hong-thi-doc-log-cua-ai) | 1.36.4 |
 | [k8s-admission-path](k8s-admission-path/) | [ValidatingAdmissionPolicy cho pod: apply Deployment qua, pod bị chặn](https://heyhieudvt.com/blog/validatingadmissionpolicy-cho-pod-apply-deployment-qua-pod-bi-chan) | 1.36.4 |
+| [k8s-api-deprecation](k8s-api-deprecation/) | [Kubernetes · Cấp 1 · Bài 30 · Thực hành: Version của API, storage version và nâng cấp manifest cũ](https://heyhieudvt.com/blog/kubernetes-cap-1-bai-30-thuc-hanh-version-cua-api-storage-version-va-n) | 1.36.4 |
 | [k8s-blue-green](k8s-blue-green/) | [Đổi selector của Service sang green: vì sao kết nối cũ vẫn tới blue?](https://heyhieudvt.com/blog/doi-selector-cua-service-sang-green-vi-sao-ket-noi-cu-van-toi-blue) | 1.36.4 |
 | [k8s-canary](k8s-canary/) | [Tỉ lệ canary nằm ở EndpointSlice ready, không có trường nào ghi](https://heyhieudvt.com/blog/ti-le-canary-nam-o-endpointslice-ready-khong-co-truong-nao-ghi) | 1.36.4 |
 | [k8s-cluster-architecture](k8s-cluster-architecture/) | [Kubernetes · Cấp 0 · Bài 2 · Thực hành: Các thành phần của một cụm Kubernetes](https://heyhieudvt.com/blog/control-plane-la-static-pod-con-kubelet-la-dich-vu-tren-node) | 1.36.4 |

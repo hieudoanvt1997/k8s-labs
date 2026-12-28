@@ -1,0 +1,19 @@
+# Negative case 'api-hpa-v2beta1': validation must exit 1.
+# The old manifest, unchanged: autoscaling/v2beta1 is not served, the apply
+# fails, and no HorizontalPodAutoscaler api is created.
+apiVersion: autoscaling/v2beta1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        targetAverageUtilization: 60

@@ -1,0 +1,15 @@
+# HorizontalPodAutoscaler legacy, written in autoscaling/v1: the only target
+# field of v1 is targetCPUUtilizationPercentage. It points at the Deployment web
+# too; the lab only reads how the API server stores it.
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: legacy
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70

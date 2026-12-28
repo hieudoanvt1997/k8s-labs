@@ -1,0 +1,49 @@
+# Two plain nginx Deployments for the HorizontalPodAutoscalers of this lab:
+#   web  gets an HPA written in autoscaling/v2 (manifests/hpa.yaml)
+#   api  has an old HPA manifest in autoscaling/v2beta1 (manifests/api-hpa.yaml)
+# The pods request CPU and memory, the values an HPA target is measured against.
+# The kind cluster of the lab has no metrics-server, so no HPA here ever scales:
+# the lab is about how the API server serves and stores the HPA objects.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
