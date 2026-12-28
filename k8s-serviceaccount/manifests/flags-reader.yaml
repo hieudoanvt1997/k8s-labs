@@ -1,0 +1,34 @@
+# ServiceAccount flags-reader and the one permission app web needs:
+# get on ConfigMap flags, nothing else.
+# The RoleBinding gives the Role to the ServiceAccount. A subject of kind
+# ServiceAccount without a namespace means the namespace of the RoleBinding.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flags-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: flags-reader
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - configmaps
+    resourceNames:
+      - flags
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: flags-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: flags-reader
+subjects:
+  - kind: ServiceAccount
+    name: flags-reader

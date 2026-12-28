@@ -1,0 +1,23 @@
+# Two small clients that call the API server from inside a pod, the way a
+# client library does: the token and ca.crt come from the service account
+# directory the kubelet mounts, the namespace from the file next to them.
+#   get-flags.sh  GET one ConfigMap, flags        (used by Deployment web)
+#   list-pods.sh  LIST the pods of the namespace  (used by Deployment report)
+# Both print the JSON body the API server sends back.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-client
+data:
+  get-flags.sh: |
+    sa=/var/run/secrets/kubernetes.io/serviceaccount
+    token=$(cat "$sa/token")
+    ns=$(cat "$sa/namespace")
+    curl -s --cacert "$sa/ca.crt" -H "Authorization: Bearer $token" \
+      "https://kubernetes.default.svc/api/v1/namespaces/$ns/configmaps/flags"
+  list-pods.sh: |
+    sa=/var/run/secrets/kubernetes.io/serviceaccount
+    token=$(cat "$sa/token")
+    ns=$(cat "$sa/namespace")
+    curl -s --cacert "$sa/ca.crt" -H "Authorization: Bearer $token" \
+      "https://kubernetes.default.svc/api/v1/namespaces/$ns/pods"

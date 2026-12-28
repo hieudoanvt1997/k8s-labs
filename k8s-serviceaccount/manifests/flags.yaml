@@ -1,0 +1,8 @@
+# ConfigMap flags: the feature flags that app web reads through the API
+# server while it runs, instead of from a mounted file.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flags
+data:
+  new-checkout: "on"

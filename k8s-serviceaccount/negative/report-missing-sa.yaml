@@ -1,0 +1,50 @@
+# Negative case 'report-missing-sa': validation must exit 1.
+# Deployment report names ServiceAccount report, but no such ServiceAccount
+# exists, so the ReplicaSet cannot create any pod.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-client
+data:
+  get-flags.sh: |
+    sa=/var/run/secrets/kubernetes.io/serviceaccount
+    token=$(cat "$sa/token")
+    ns=$(cat "$sa/namespace")
+    curl -s --cacert "$sa/ca.crt" -H "Authorization: Bearer $token" \
+      "https://kubernetes.default.svc/api/v1/namespaces/$ns/configmaps/flags"
+  list-pods.sh: |
+    sa=/var/run/secrets/kubernetes.io/serviceaccount
+    token=$(cat "$sa/token")
+    ns=$(cat "$sa/namespace")
+    curl -s --cacert "$sa/ca.crt" -H "Authorization: Bearer $token" \
+      "https://kubernetes.default.svc/api/v1/namespaces/$ns/pods"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      serviceAccountName: report
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: app
+          image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+          command:
+            - sleep
+            - 1d
+          volumeMounts:
+            - name: client
+              mountPath: /client
+      volumes:
+        - name: client
+          configMap:
+            name: api-client

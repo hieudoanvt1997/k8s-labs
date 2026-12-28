@@ -1,0 +1,32 @@
+# ServiceAccount report and the one permission app report needs:
+# list on pods of its namespace, nothing else.
+# The RoleBinding gives the Role to the ServiceAccount. A subject of kind
+# ServiceAccount without a namespace means the namespace of the RoleBinding.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: report
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: report
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: report
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: report
+subjects:
+  - kind: ServiceAccount
+    name: report

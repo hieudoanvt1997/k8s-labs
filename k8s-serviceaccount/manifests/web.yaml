@@ -1,0 +1,31 @@
+# Deployment web: an app that reads ConfigMap flags through the API server
+# (script get-flags.sh from ConfigMap api-client, mounted at /client).
+# It names no serviceAccountName, so its pods run as ServiceAccount default.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: app
+          image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+          command:
+            - sleep
+            - 1d
+          volumeMounts:
+            - name: client
+              mountPath: /client
+      volumes:
+        - name: client
+          configMap:
+            name: api-client

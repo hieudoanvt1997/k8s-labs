@@ -1,0 +1,44 @@
+# Deployment report: busybox httpd on port 8080, page in /var/cache/report.
+# Broken: no capabilities dropped. The grader must exit 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: report
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command:
+            - sh
+            - -c
+            - >-
+              mkdir -p /var/cache/report && echo ready > /var/cache/report/index.html
+              && exec httpd -f -p 8080 -h /var/cache/report
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 2
+          volumeMounts:
+            - name: cache
+              mountPath: /var/cache/report
+      volumes:
+        - name: cache
+          emptyDir: {}

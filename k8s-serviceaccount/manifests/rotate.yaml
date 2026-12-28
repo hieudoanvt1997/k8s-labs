@@ -1,0 +1,31 @@
+# Pod rotate: asks for a short token so the kubelet's refresh is visible.
+#   automountServiceAccountToken: false  no kube-api-access-* volume
+#   projected serviceAccountToken        a token of ServiceAccount default
+#                                        that lives 600 s (the minimum)
+# The kubelet writes a new token into the file before the old one expires.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rotate
+  labels:
+    app: rotate
+spec:
+  terminationGracePeriodSeconds: 2
+  automountServiceAccountToken: false
+  containers:
+    - name: app
+      image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+      command:
+        - sleep
+        - 1d
+      volumeMounts:
+        - name: token
+          mountPath: /var/run/secrets/tokens
+          readOnly: true
+  volumes:
+    - name: token
+      projected:
+        sources:
+          - serviceAccountToken:
+              path: token
+              expirationSeconds: 600
