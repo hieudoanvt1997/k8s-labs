@@ -1,0 +1,38 @@
+# Broken: prod-web runs, but the memory patch was dropped from the prod
+# overlay to get the apply through: the container keeps the 16Mi of the
+# base and has no limit. The grader must exit 2.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prod-web
+  labels:
+    app: web
+    env: prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+      env: prod
+  template:
+    metadata:
+      labels:
+        app: web
+        env: prod
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command:
+            - sh
+            - -c
+            - echo "$MESSAGE" > /tmp/index.html && exec httpd -f -p 8080 -h /tmp
+          env:
+            - name: MESSAGE
+              value: prod
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              memory: 16Mi

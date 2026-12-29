@@ -1,0 +1,7 @@
+# Base: what every environment of the app shares.
+# The overlays in manifests/overlays/ list this directory under resources
+# and change it; nothing here knows about dev or prod.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml

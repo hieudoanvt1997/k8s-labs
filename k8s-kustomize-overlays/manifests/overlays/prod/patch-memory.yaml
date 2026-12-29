@@ -1,0 +1,17 @@
+# Patch for Deployment web of the base: more memory for the container.
+# The list of containers is merged by name: this entry changes the
+# container whose name matches, or is added as a new container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 64Mi

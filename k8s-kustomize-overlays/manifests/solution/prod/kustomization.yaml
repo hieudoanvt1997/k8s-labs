@@ -1,0 +1,15 @@
+# Overlay prod: the base, renamed to prod-web, labelled env=prod (also in
+# the selector), two replicas and its own MESSAGE (patch-web.yaml), and
+# more memory for the container (patch-memory.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namePrefix: prod-
+labels:
+  - pairs:
+      env: prod
+    includeSelectors: true
+patches:
+  - path: patch-web.yaml
+  - path: patch-memory.yaml

@@ -1,0 +1,41 @@
+# Deployment web: busybox writes $MESSAGE to a page and serves it on
+# port 8080. The readinessProbe asks that page, so a pod is Ready only
+# when the server answers. Overlays change the name, labels, MESSAGE,
+# replicas and resources; the container is named web.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command:
+            - sh
+            - -c
+            - echo "$MESSAGE" > /tmp/index.html && exec httpd -f -p 8080 -h /tmp
+          env:
+            - name: MESSAGE
+              value: base
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              memory: 16Mi

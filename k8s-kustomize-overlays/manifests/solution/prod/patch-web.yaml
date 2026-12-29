@@ -1,0 +1,14 @@
+# Patch for Deployment web of the base: two replicas, MESSAGE prod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: web
+          env:
+            - name: MESSAGE
+              value: prod

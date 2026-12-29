@@ -1,0 +1,13 @@
+# Overlay dev: the base, renamed to dev-web, labelled env=dev (also in
+# the selector, so dev and prod pods never mix), with its own MESSAGE.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namePrefix: dev-
+labels:
+  - pairs:
+      env: dev
+    includeSelectors: true
+patches:
+  - path: patch-message.yaml

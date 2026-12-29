@@ -1,0 +1,14 @@
+# Patch for Deployment web of the base (the name before namePrefix).
+# Lists of containers and of env are merged by their name field.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          env:
+            - name: MESSAGE
+              value: dev

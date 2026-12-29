@@ -1,0 +1,40 @@
+# Deployment web. helm fills in image, message and memory from the values.
+# At start the app writes the message to /tmp/index.html, then serves /tmp
+# with busybox httpd on port 8080.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: {{ .Values.image }}
+          command:
+            - sh
+            - -c
+            - echo "$MESSAGE" > /tmp/index.html && exec httpd -f -p 8080 -h /tmp
+          env:
+            - name: MESSAGE
+              value: {{ .Values.message | quote }}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              memory: {{ .Values.memory }}

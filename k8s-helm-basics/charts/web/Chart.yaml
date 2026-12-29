@@ -1,0 +1,7 @@
+# Chart web: one Deployment that answers with a short message on port 8080.
+apiVersion: v2
+name: web
+description: Busybox httpd that answers with the message set in values
+type: application
+version: 0.1.0
+appVersion: "1.37"

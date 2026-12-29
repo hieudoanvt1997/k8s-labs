@@ -1,0 +1,11 @@
+# Values of chart web. `helm install` and `helm upgrade` take these unless
+# --set gives another value.
+
+# Image of the app, pinned by digest.
+image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+
+# Text the app answers with on port 8080.
+message: v1
+
+# Memory request of the container.
+memory: 16Mi
