@@ -1,0 +1,18 @@
+# Pod cache: an nginx pod pinned to lab-worker by nodeSelector.
+# It requests one full CPU, so lab-worker has far less CPU left to offer
+# than lab-worker2 when the next pods arrive.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cache
+  labels:
+    app: cache
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker
+  containers:
+    - name: cache
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 1000m

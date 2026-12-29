@@ -1,0 +1,16 @@
+# Negative case 'batch-too-big': validation must exit 2.
+# Pod batch requests 3 CPU, more than any node of the lab cluster can
+# allocate, so every node fails Filter and the pod stays Pending.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  labels:
+    app: batch
+spec:
+  containers:
+    - name: batch
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: "3"

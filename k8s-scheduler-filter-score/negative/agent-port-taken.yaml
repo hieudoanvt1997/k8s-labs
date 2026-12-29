@@ -1,0 +1,41 @@
+# Negative case 'agent-port-taken': validation must exit 3.
+# Pod batch is small and runs. Deployment agent asks for hostPort 9100, which
+# the agent pods of the main lab namespace already hold on both workers
+# (a host port belongs to the node, not to a namespace), so its pod gets no node.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  labels:
+    app: batch
+spec:
+  containers:
+    - name: batch
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 50m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent
+  template:
+    metadata:
+      labels:
+        app: agent
+    spec:
+      containers:
+        - name: agent
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          ports:
+            - containerPort: 80
+              hostPort: 9100
+          resources:
+            requests:
+              cpu: 50m

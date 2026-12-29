@@ -1,0 +1,15 @@
+# Pod web: a small nginx pod with no nodeSelector, so both workers can take it
+# and the scheduler has to choose between them by score.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 300m

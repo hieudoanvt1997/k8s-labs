@@ -1,0 +1,15 @@
+# Pod batch: requests 1800m CPU. Neither worker has that much left while
+# cache and web run, even though the two workers together do.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  labels:
+    app: batch
+spec:
+  containers:
+    - name: batch
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 1800m
