@@ -1,0 +1,10 @@
+# Negative case 'app-lost-update': validation must exit 3.
+# The reader's change (size large) is there, but it was written from the old
+# copy without its resourceVersion, so color went back to green.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app
+data:
+  color: green
+  size: large

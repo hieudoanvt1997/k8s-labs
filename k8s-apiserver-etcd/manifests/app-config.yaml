@@ -1,0 +1,11 @@
+# ConfigMap app: the object two people edit at the same time in this lab.
+#   color  the key a colleague changes with kubectl patch (green -> blue)
+#   size   the key you change from a saved copy (small -> large)
+# The API server stores it in etcd under /registry/configmaps/<namespace>/app.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app
+data:
+  color: green
+  size: small

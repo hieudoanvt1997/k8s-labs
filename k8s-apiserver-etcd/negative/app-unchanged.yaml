@@ -1,0 +1,10 @@
+# Negative case 'app-unchanged': validation must exit 2.
+# The colleague's change (color blue) is there, the reader's change is not:
+# the replace was rejected with Conflict and never retried.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app
+data:
+  color: blue
+  size: small

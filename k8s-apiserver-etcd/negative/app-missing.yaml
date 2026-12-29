@@ -1,0 +1,9 @@
+# Negative case 'app-missing': validation must exit 1.
+# The namespace has a ConfigMap, but not the one named app.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-old
+data:
+  color: blue
+  size: large
