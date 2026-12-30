@@ -1,0 +1,30 @@
+# Access for the on-call engineer (user oncall) across the cluster: read
+# pods in every namespace, and read nodes. A ClusterRole and a
+# ClusterRoleBinding have no namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: oncall-read
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - nodes
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: oncall-read
+subjects:
+  - kind: User
+    name: oncall
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: oncall-read
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,15 @@
+# User dev may change workloads in the lab namespace, and only there. The
+# RoleBinding reuses the built-in ClusterRole edit; the namespace of the
+# RoleBinding limits where its rules apply.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dev-edit
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: edit
+  apiGroup: rbac.authorization.k8s.io

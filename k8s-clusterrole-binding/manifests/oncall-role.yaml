@@ -1,0 +1,29 @@
+# First try at access for the on-call engineer (user oncall): read pods and
+# nodes. A Role and a RoleBinding, both in the lab namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: oncall-read
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - nodes
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: oncall-read
+subjects:
+  - kind: User
+    name: oncall
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: oncall-read
+  apiGroup: rbac.authorization.k8s.io

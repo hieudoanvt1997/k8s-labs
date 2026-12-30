@@ -1,0 +1,15 @@
+# Negative case 'cluster-binding': validation must exit 4.
+# ClusterRole edit bound with a ClusterRoleBinding: user dev can delete pods
+# in the namespace, and in every other namespace too.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dev-edit-everywhere
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: edit
+  apiGroup: rbac.authorization.k8s.io

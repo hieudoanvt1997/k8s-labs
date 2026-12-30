@@ -1,0 +1,15 @@
+# Negative case 'view-binding': validation must exit 3.
+# A RoleBinding in the namespace, but to the built-in ClusterRole view: user
+# dev can read pods there and cannot delete them.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dev-edit
+subjects:
+  - kind: User
+    name: dev
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: view
+  apiGroup: rbac.authorization.k8s.io

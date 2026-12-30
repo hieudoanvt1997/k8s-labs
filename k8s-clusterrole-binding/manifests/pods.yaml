@@ -1,0 +1,32 @@
+# Two teams, two namespaces: pod web in the lab namespace (the current
+# namespace) and pod api in namespace team-b. The pods only give the
+# requests of this lab something to list.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-b
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: team-b
+  labels:
+    app: api
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: api
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
