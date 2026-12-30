@@ -1,0 +1,17 @@
+# Static pod web for the kubelet on lab-worker. The lab copies one version of
+# this file into the node's staticPodPath (/etc/kubernetes/manifests); the
+# kubelet reads it from there, and kubectl apply plays no part.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  # A file on the node has no "current namespace": name it here.
+  namespace: lab
+  labels:
+    app: web
+    version: v1
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

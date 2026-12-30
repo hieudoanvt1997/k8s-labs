@@ -1,0 +1,22 @@
+# Negative case 'daemonset': validation must exit 3.
+# One pod web per node, like a static pod, but the DaemonSet controller
+# creates these pods through the API server: they are owned by the DaemonSet,
+# not by a node.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: web
+spec:
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+        version: v2
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
