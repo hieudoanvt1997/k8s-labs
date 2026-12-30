@@ -1,0 +1,17 @@
+# Pod no-config reads its environment from ConfigMap settings, which the
+# lab does not create. The kubelet needs that ConfigMap to build the
+# container config before it can ask containerd to create the container.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-config
+  labels:
+    app: no-config
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      envFrom:
+        - configMapRef:
+            name: settings

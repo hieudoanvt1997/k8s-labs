@@ -1,0 +1,13 @@
+# Pod web: one nginx container and nothing else, so every CRI call that
+# containerd logs for it comes from the kubelet starting this one pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: web
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

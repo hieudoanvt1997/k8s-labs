@@ -1,0 +1,14 @@
+# Pod wrong-tag. wrong-tag.yaml names an nginx tag that does not exist
+# ("alpne" for "alpine"); wrong-tag-v2.yaml names the pinned nginx image.
+# The image of a running pod may be changed in place.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: wrong-tag
+  labels:
+    app: wrong-tag
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: nginx:1.27-alpne

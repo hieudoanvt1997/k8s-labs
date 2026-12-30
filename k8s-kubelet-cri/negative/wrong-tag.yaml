@@ -1,0 +1,13 @@
+# Negative case 'wrong-tag': validation must exit 2.
+# The image tag does not exist, so PullImage fails and no container is created.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: wrong-tag
+  labels:
+    app: wrong-tag
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: nginx:1.27-alpne

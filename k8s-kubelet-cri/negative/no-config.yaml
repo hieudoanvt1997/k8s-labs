@@ -1,0 +1,16 @@
+# Negative case 'no-config': validation must exit 4.
+# ConfigMap settings is missing, so the kubelet never calls CreateContainer.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-config
+  labels:
+    app: no-config
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      envFrom:
+        - configMapRef:
+            name: settings

@@ -1,0 +1,18 @@
+# Pod wrong-cmd. wrong-cmd.yaml starts a program that is not in the image
+# ("nginxx"); wrong-cmd-v2.yaml starts nginx. The command of a pod cannot be
+# changed after the pod is created.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: wrong-cmd
+  labels:
+    app: wrong-cmd
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+    - name: app
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      command:
+        - nginxx
+        - -g
+        - "daemon off;"

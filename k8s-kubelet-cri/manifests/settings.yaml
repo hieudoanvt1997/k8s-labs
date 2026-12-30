@@ -1,0 +1,7 @@
+# ConfigMap settings: the environment pod no-config asks for.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+data:
+  MODE: lab
