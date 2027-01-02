@@ -1,0 +1,30 @@
+# Deployment batch: one pod of team batch. It tolerates the taint
+# dedicated=batch with any effect (the toleration has no effect field).
+# Its nodeSelector keeps it on nodes labelled dedicated=batch.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: batch
+  template:
+    metadata:
+      labels:
+        app: batch
+        team: batch
+    spec:
+      nodeSelector:
+        dedicated: batch
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: batch
+      containers:
+        - name: batch
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 100m

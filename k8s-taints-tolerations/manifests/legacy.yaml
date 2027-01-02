@@ -1,0 +1,18 @@
+# Pod legacy: a workload that already runs on lab-worker2 before the node
+# is dedicated to team batch. It has no toleration. It asks for a whole CPU,
+# so lab-worker2 has less free CPU than lab-worker for the scheduler.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: legacy
+  labels:
+    app: legacy
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: lab-worker2
+  containers:
+    - name: legacy
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 1000m

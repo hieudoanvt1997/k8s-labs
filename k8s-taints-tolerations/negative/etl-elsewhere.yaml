@@ -1,0 +1,51 @@
+# Negative case 'etl-elsewhere': validation must exit 3.
+# Deployment etl tolerates the taint but is pinned to lab-worker, a node
+# without the label dedicated=batch: it runs, on the wrong node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 50m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: etl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: etl
+  template:
+    metadata:
+      labels:
+        app: etl
+        team: batch
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: lab-worker
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: batch
+      containers:
+        - name: etl
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 50m

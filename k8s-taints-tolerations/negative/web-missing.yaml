@@ -1,0 +1,29 @@
+# Negative case 'web-missing': validation must exit 1.
+# Only Deployment etl, written correctly; there is no Deployment web.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: etl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: etl
+  template:
+    metadata:
+      labels:
+        app: etl
+        team: batch
+    spec:
+      nodeSelector:
+        dedicated: batch
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: batch
+      containers:
+        - name: etl
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 50m

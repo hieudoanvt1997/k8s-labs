@@ -1,0 +1,29 @@
+# Pod grace: it may be placed on lab-worker2 because it tolerates
+# dedicated=batch:NoSchedule. It tolerates dedicated=batch:NoExecute for
+# 30 seconds only: after that the pod is deleted.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grace
+  labels:
+    app: grace
+    team: batch
+spec:
+  nodeSelector:
+    dedicated: batch
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: batch
+      effect: NoSchedule
+    - key: dedicated
+      operator: Equal
+      value: batch
+      effect: NoExecute
+      tolerationSeconds: 30
+  containers:
+    - name: grace
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+      resources:
+        requests:
+          cpu: 50m
