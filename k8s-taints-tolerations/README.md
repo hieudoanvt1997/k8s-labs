@@ -1,8 +1,8 @@
-# Kubernetes · Cấp 2 · Bài 7 · Thực hành: Taint và toleration để chặn và đuổi pod khỏi node
+# Kubernetes · Cấp 2 · Bài 7 · Thực hành: Kiểm soát pod vào và ở lại node bằng taint và toleration
 
-Bài viết của lab này: [Kubernetes · Cấp 2 · Bài 7 · Thực hành: Taint và toleration để chặn và đuổi pod khỏi node](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-7-thuc-hanh-taint-va-toleration-de-chan-va-duoi-p)
+Bài viết của lab này: [Kubernetes · Cấp 2 · Bài 7 · Thực hành: Kiểm soát pod vào và ở lại node bằng taint và toleration](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-7-thuc-hanh-taint-va-toleration-de-chan-va-duoi-p)
 
-Bản ngắn cùng chủ đề: [Kubernetes · Cấp 2 · Bài 7: Taint và toleration để chặn và đuổi pod khỏi node](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-7-taint-va-toleration-de-chan-va-duoi-pod-khoi-no)
+Bản ngắn cùng chủ đề: [Kubernetes · Cấp 2 · Bài 7: Kiểm soát pod vào và ở lại node bằng taint và toleration](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-7-taint-va-toleration-de-chan-va-duoi-pod-khoi-no)
 
 ## Chuẩn bị
 

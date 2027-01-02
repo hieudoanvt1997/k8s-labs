@@ -59,7 +59,7 @@ Output trong bài viết lấy từ một lần chạy thật của đúng các 
 | [k8s-sidecar](k8s-sidecar/) | [Kubernetes · Cấp 1 · Bài 6 · Thực hành: Sidecar container và vòng đời của pod trong Job](https://heyhieudvt.com/blog/kubernetes-cap-1-bai-6-thuc-hanh-sidecar-container-va-vong-doi-cua-pod) | 1.36.4 |
 | [k8s-statefulset-identity](k8s-statefulset-identity/) | [Vì sao pod StatefulSet tạo lại đổi IP nhưng vẫn giữ PVC và tên DNS?](https://heyhieudvt.com/blog/vi-sao-pod-statefulset-tao-lai-doi-ip-nhung-van-giu-pvc-va-ten-dns) | 1.36.4 |
 | [k8s-static-pods](k8s-static-pods/) | [Kubernetes · Cấp 2 · Bài 4 · Thực hành: Static pod và mirror pod của kubelet](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-4-thuc-hanh-static-pod-va-mirror-pod-cua-kubelet) | 1.36.4 |
-| [k8s-taints-tolerations](k8s-taints-tolerations/) | [Kubernetes · Cấp 2 · Bài 7 · Thực hành: Taint và toleration để chặn và đuổi pod khỏi node](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-7-thuc-hanh-taint-va-toleration-de-chan-va-duoi-p) | 1.36.4 |
+| [k8s-taints-tolerations](k8s-taints-tolerations/) | [Kubernetes · Cấp 2 · Bài 7 · Thực hành: Kiểm soát pod vào và ở lại node bằng taint và toleration](https://heyhieudvt.com/blog/kubernetes-cap-2-bai-7-thuc-hanh-taint-va-toleration-de-chan-va-duoi-p) | 1.36.4 |
 | [k8s-why-orchestration](k8s-why-orchestration/) | [Kubernetes · Cấp 0 · Bài 1 · Thực hành: Kubernetes giải quyết vấn đề gì so với Docker](https://heyhieudvt.com/blog/kubelet-chay-lai-container-chet-node-tat-chi-deployment-co-pod-moi) | 1.36.4 |
 
 Repo được sinh tự động từ nguồn bài; sửa ở đây sẽ bị ghi đè.
