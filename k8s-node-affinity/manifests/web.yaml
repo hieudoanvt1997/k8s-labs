@@ -1,0 +1,25 @@
+# Deployment web: two nginx pods that may only run on nodes labelled
+# pool=web. nodeSelector is a hard rule: a node without that exact label
+# is filtered out, however empty it is.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      nodeSelector:
+        pool: web
+      containers:
+        - name: web
+          image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
+          resources:
+            requests:
+              cpu: 300m

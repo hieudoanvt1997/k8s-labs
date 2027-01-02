@@ -1,0 +1,22 @@
+# Pod prefer: preferred node affinity. A node with disk=ssd earns the
+# weight (100) at Score; a node without it is still allowed.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: prefer
+  labels:
+    app: prefer
+spec:
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: disk
+                operator: In
+                values:
+                  - ssd
+  containers:
+    - name: prefer
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

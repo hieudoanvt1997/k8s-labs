@@ -1,0 +1,22 @@
+# Pod fast: required node affinity. The scheduler may only bind it to a
+# node whose label disk is one of the listed values. No node of the lab
+# has disk=nvme at the start, so the pod waits with no node.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fast
+  labels:
+    app: fast
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: disk
+                operator: In
+                values:
+                  - nvme
+  containers:
+    - name: fast
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66

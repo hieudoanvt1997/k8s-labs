@@ -1,0 +1,16 @@
+# Pod direct: spec.nodeName is set, so the scheduler never sees this pod
+# and the API server hands it straight to the kubelet of lab-worker.
+# Its nodeSelector asks for pool=web, a label lab-worker no longer has.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: direct
+  labels:
+    app: direct
+spec:
+  nodeName: lab-worker
+  nodeSelector:
+    pool: web
+  containers:
+    - name: direct
+      image: nginx@sha256:c15da6c91de8d2f436196f3a768483ad32c258ed4e1beb3d367a27ed67253e66
