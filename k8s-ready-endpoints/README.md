@@ -2,7 +2,7 @@
 
 Bài viết của lab này: [Readiness probe, EndpointSlice và kube-proxy: vì sao pod Running vẫn không nhận lưu lượng](https://heyhieudvt.com/blog/readiness-probe-endpointslice-va-kube-proxy-vi-sao-pod-running-van-kho)
 
-Bản ngắn cùng chủ đề: [kube-proxy chỉ gửi lưu lượng tới endpoint có ready=true](https://heyhieudvt.com/blog/kube-proxy-chi-gui-luu-luong-toi-endpoint-co-ready-true)
+Bản ngắn cùng chủ đề: [Pod Running không có nghĩa là Ready để nhận request qua Service](https://heyhieudvt.com/blog/kube-proxy-chi-gui-luu-luong-toi-endpoint-co-ready-true)
 
 ## Chuẩn bị
 
