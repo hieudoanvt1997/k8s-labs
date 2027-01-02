@@ -1,8 +1,8 @@
-# Kubernetes · Cấp 0 · Bài 4 · Thực hành: Quản lý object với kubectl create, apply, edit và explain
+# Kubernetes · Cấp 0 · Bài 4 · Thực hành: Quản lý object với kubectl create, apply và edit
 
-Bài viết của lab này: [Kubernetes · Cấp 0 · Bài 4 · Thực hành: Quản lý object với kubectl create, apply, edit và explain](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-4-thuc-hanh-quan-ly-object-voi-kubectl-create-app)
+Bài viết của lab này: [Kubernetes · Cấp 0 · Bài 4 · Thực hành: Quản lý object với kubectl create, apply và edit](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-4-thuc-hanh-quan-ly-object-voi-kubectl-create-app)
 
-Bản ngắn cùng chủ đề: [Kubernetes · Cấp 0 · Bài 4: Quản lý object với kubectl create, apply, edit và explain](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-4-quan-ly-object-voi-kubectl-create-apply-edit-va)
+Bản ngắn cùng chủ đề: [Kubernetes · Cấp 0 · Bài 4: Quản lý object với kubectl create, apply và edit](https://heyhieudvt.com/blog/kubernetes-cap-0-bai-4-quan-ly-object-voi-kubectl-create-apply-edit-va)
 
 ## Chuẩn bị
 

@@ -1,8 +1,8 @@
-# Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server
+# Pod Security Admission chặn pod nào, và chặn vào lúc nào?
 
-Bài viết của lab này: [Pod Security Admission: cưỡng chế bốn thiết lập bảo mật tại tầng API server](https://heyhieudvt.com/blog/pod-security-admission-cuong-che-bon-thiet-lap-bao-mat-tai-tang-api-server)
+Bài viết của lab này: [Pod Security Admission chặn pod nào, và chặn vào lúc nào?](https://heyhieudvt.com/blog/pod-security-admission-cuong-che-bon-thiet-lap-bao-mat-tai-tang-api-server)
 
-Bản ngắn cùng chủ đề: [securityContext chỉ là đề nghị: nhãn enforce mới khiến API server chặn pod](https://heyhieudvt.com/blog/securitycontext-chi-la-de-nghi-nhan-enforce-moi-khien-api-server-chan)
+Bản ngắn cùng chủ đề: [securityContext áp cho pod khai nó, nhãn enforce mới chặn pod vi phạm](https://heyhieudvt.com/blog/securitycontext-chi-la-de-nghi-nhan-enforce-moi-khien-api-server-chan)
 
 ## Chuẩn bị
 

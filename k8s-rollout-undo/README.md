@@ -1,6 +1,6 @@
-# Vì sao kubectl rollout undo cấp revision mới thay vì về số cũ?
+# Vì sao revision 1 biến mất khỏi lịch sử sau kubectl rollout undo?
 
-Bài viết của lab này: [Vì sao kubectl rollout undo cấp revision mới thay vì về số cũ?](https://heyhieudvt.com/blog/vi-sao-kubectl-rollout-undo-cap-revision-moi-thay-vi-ve-so-cu)
+Bài viết của lab này: [Vì sao revision 1 biến mất khỏi lịch sử sau kubectl rollout undo?](https://heyhieudvt.com/blog/vi-sao-kubectl-rollout-undo-cap-revision-moi-thay-vi-ve-so-cu)
 
 Bản ngắn cùng chủ đề: [rollout undo chép pod template cũ, ReplicaSet nhận số revision mới](https://heyhieudvt.com/blog/rollout-undo-chep-pod-template-cu-replicaset-nhan-so-revision-moi)
 
