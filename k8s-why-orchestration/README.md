@@ -35,7 +35,7 @@ kubectl get pods -o wide
 bash validation/check.sh before
 ```
 
-### 2. Container chết, kubelet chạy lại trong cùng pod
+### 2. Container dừng, kubelet chạy lại trong cùng pod
 
 ```bash
 kubectl get pods -l app=solo --watch-only --output-watch-events > /tmp/solo.txt &
